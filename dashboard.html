@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arbitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================ TOKENS ===== */
+:root{
+  /* categorical chart scale */
+  --chart-1:#3B82F6; --chart-2:#8B5CF6; --chart-3:#14B8A6; --chart-4:#F59E0B;
+  /* brand aliases kept for legacy inline styles */
+  --coral-700:#047857; --coral-600:#059669; --coral-500:#10B981; --coral-200:#A7F3D0;
+  --coral-100:#D1FAE5; --coral-50:#ECFDF3;
+  /* neutrals */
+  --ink:#0B1220; --body:#475467; --soft:#667085;
+  --line:#E4E7EC; --line-strong:#D0D5DD;
+  --canvas:#F5F6F8; --surface:#FFFFFF; --surface-2:#FCFCFD; --muted:#F2F4F7;
+  --sidebar-bg:#FCFCFD;
+  /* semantic */
+  --primary:#059669; --primary-hover:#047857; --on-primary:#FFFFFF;
+  --primary-soft:#ECFDF3; --primary-line:#A6F4C5;
+  --secondary:#F2F4F7; --secondary-fg:#1D2939;
+  --accent:#2563EB; --accent-bg:#EFF6FF; --accent-line:#BFDBFE;
+  --success:#067647; --success-bg:#ECFDF3; --success-line:#ABEFC6;
+  --danger:#D92D20; --danger-bg:#FEF3F2; --danger-line:#FECDCA;
+  --warn:#B54708; --warn-bg:#FFFAEB; --warn-line:#FEDF89;
+  --insight:#7F56D9; --insight-bg:#F4EBFF; --insight-line:#D9D6FE;
+  --ring:#10B981; --input-border:#D0D5DD; --skeleton-a:#EEF1F4; --skeleton-b:#E1E5EA;
+  /* space + shape */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-sm:7px; --r:10px; --r-lg:14px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow:0 1px 3px rgba(16,24,40,.07), 0 8px 24px -12px rgba(16,24,40,.10);
+  --shadow-lg:0 18px 48px -12px rgba(16,24,40,.22), 0 2px 6px rgba(16,24,40,.06);
+  --sans:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace;
+  --t:160ms cubic-bezier(.4,0,.2,1);
+  --sidebar:248px;
+  --sidebar-collapsed:76px;
+}
+body.dark{
+  --chart-1:#60A5FA; --chart-2:#A78BFA; --chart-3:#2DD4BF; --chart-4:#FBBF24;
+  --coral-700:#34D399; --coral-600:#10B981; --coral-500:#34D399; --coral-200:#14532D;
+  --coral-100:#0C2A20; --coral-50:#0D211A;
+  --ink:#F2F4F7; --body:#A9B1BD; --soft:#7C8492;
+  --line:#23272E; --line-strong:#31363F;
+  --canvas:#0A0B0D; --surface:#111316; --surface-2:#15171B; --muted:#191C21;
+  --sidebar-bg:#0D0F12;
+  --primary:#10B981; --primary-hover:#34D399; --on-primary:#052E22;
+  --primary-soft:#0C2A20; --primary-line:#17503B;
+  --secondary:#181B20; --secondary-fg:#E6E9EE;
+  --accent:#60A5FA; --accent-bg:#11233C; --accent-line:#1D3A5F;
+  --success:#34D399; --success-bg:#0A2A1E; --success-line:#155E42;
+  --danger:#F87171; --danger-bg:#2A1313; --danger-line:#552222;
+  --warn:#FBBF24; --warn-bg:#2A1F0A; --warn-line:#4D3A10;
+  --insight:#C4B5FD; --insight-bg:#231A3A; --insight-line:#3B2D5E;
+  --ring:#10B981; --input-border:#2E333B; --skeleton-a:#1B1F25; --skeleton-b:#242932;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow:0 1px 3px rgba(0,0,0,.5), 0 12px 32px -16px rgba(0,0,0,.7);
+  --shadow-lg:0 24px 64px -16px rgba(0,0,0,.8), 0 2px 8px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans); font-size:14px; line-height:1.55;
+  background:var(--canvas); color:var(--body);
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"cv02","cv03","cv04","ss01";
+  transition:background var(--t),color var(--t);
+}
+h1,h2,h3,h4{color:var(--ink); font-weight:600; line-height:1.3; letter-spacing:-.011em}
+a{color:var(--primary); text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ring); outline-offset:2px; border-radius:6px}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:.94em}
+.soft{color:var(--soft)}
+.icon{width:17px;height:17px;flex:none;stroke-width:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============================================================= SHELL ===== */
+.app{display:flex; min-height:100vh}
+.sidebar{
+  width:var(--sidebar); flex:none; background:var(--sidebar-bg);
+  border-right:1px solid var(--line); display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh; z-index:20;
+  transition:width var(--t);
+}
+.brand{display:flex; align-items:center; gap:10px; padding:18px var(--s4) 14px}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;flex:none; display:grid;place-items:center;
+  background:linear-gradient(145deg,#10B981,#047857); color:#fff;
+  box-shadow:0 0 0 1px rgba(16,185,129,.25), 0 6px 16px -6px rgba(16,185,129,.55);
+}
+.brand-mark .icon{width:18px;height:18px;stroke-width:2}
+.brand-text{min-width:0; overflow:hidden; white-space:nowrap}
+.brand-text b{display:block;font-size:14.5px;font-weight:650;color:var(--ink);letter-spacing:-.02em}
+.brand-text span{display:block;font-size:11px;color:var(--soft);letter-spacing:.01em}
+.side-collapse{
+  margin-left:auto; width:26px;height:26px;flex:none;border:1px solid transparent;
+  background:none; color:var(--soft); border-radius:6px; display:grid;place-items:center;
+  transition:all var(--t)}
+.side-collapse:hover{background:var(--muted); color:var(--ink); border-color:var(--line)}
+.side-collapse .icon{width:15px;height:15px}
+.sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar.collapsed .brand{justify-content:center; padding-left:0; padding-right:0}
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .workspace,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .side-user .who,
+.sidebar.collapsed .conn span:last-child{display:none}
+.sidebar.collapsed .side-collapse{position:absolute; top:54px; right:-13px; background:var(--surface);
+  border-color:var(--line); box-shadow:var(--shadow-sm); z-index:2}
+.sidebar.collapsed .nav{padding:0 10px}
+.sidebar.collapsed .nav-item{justify-content:center; padding:0; font-size:0; gap:0}
+.sidebar.collapsed .nav-item .tag{display:none}
+.sidebar.collapsed .side-foot{padding:10px}
+.sidebar.collapsed .side-user{justify-content:center; padding:6px 0}
+.sidebar.collapsed .conn{justify-content:center}
+.sidebar.collapsed .side-collapse .icon{transform:rotate(180deg)}
+
+.workspace{
+  margin:2px var(--s3) 10px; padding:9px 10px; display:flex; align-items:center; gap:9px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+}
+.ws-mark{
+  width:26px;height:26px;flex:none;border-radius:6px;display:grid;place-items:center;
+  background:var(--primary-soft); color:var(--primary); font-weight:700; font-size:12px;
+  border:1px solid var(--primary-line)}
+.ws-meta{min-width:0; overflow:hidden}
+.ws-meta b{display:block; font-size:12.5px; font-weight:600; color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-meta span{display:block; font-size:10.5px; color:var(--soft);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.nav{padding:0 var(--s3) var(--s3); display:flex; flex-direction:column; gap:1px; flex:1; overflow-y:auto}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--soft); padding:16px 10px 6px}
+.sidebar.collapsed .nav-label{display:none}
+.nav-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  height:36px; padding:0 10px; border:1px solid transparent; background:none; border-radius:var(--r-sm);
+  font-size:13.5px; font-weight:500; color:var(--body);
+  transition:background var(--t),color var(--t),border-color var(--t);
+}
+.nav-item:hover{background:var(--muted); color:var(--ink)}
+.nav-item[aria-current="page"]{background:var(--primary-soft); color:var(--primary); font-weight:600;
+  border-color:var(--primary-line)}
+.nav-item .icon{color:currentColor; opacity:.9}
+.nav-item .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--soft);
+  background:var(--muted); border-radius:999px; padding:1px 7px; min-width:20px; text-align:center}
+.nav-item[aria-current="page"] .tag{background:color-mix(in srgb, var(--primary) 14%, transparent);
+  color:var(--primary)}
+
+.side-foot{padding:10px var(--s3) 12px; border-top:1px solid var(--line); display:flex;
+  flex-direction:column; gap:8px}
+.side-user{display:flex; align-items:center; gap:9px; padding:4px 6px; border-radius:var(--r-sm)}
+.side-user .avatar{width:28px;height:28px;border-radius:999px;font-size:11px;
+  background:linear-gradient(145deg,var(--surface-2),var(--muted)); color:var(--body);
+  border:1px solid var(--line-strong)}
+.side-user .who{min-width:0}
+.side-user .who b{display:block;font-size:12.5px;font-weight:600;color:var(--ink)}
+.side-user .who span{display:block;font-size:10.5px;color:var(--soft)}
+.conn{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--soft);padding:2px 6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--success);flex:none;
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent)}
+.dot.off{background:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent)}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column}
+
+/* ============================================================ TOPBAR ===== */
+.topbar{
+  position:sticky; top:0; z-index:30; background:color-mix(in srgb, var(--canvas) 82%, transparent);
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
+  padding:11px var(--s5); display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap;
+  min-height:64px;
+}
+.topbar .heading{min-width:0}
+.crumbs{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--soft);
+  margin-bottom:1px; letter-spacing:.01em}
+.crumbs .icon{width:11px;height:11px;opacity:.6}
+.crumbs b{color:var(--body); font-weight:500}
+.topbar h1{font-size:16px;font-weight:600;letter-spacing:-.015em}
+.topbar .sub{font-size:12px;color:var(--soft);margin-top:1px}
+.cmdk{
+  margin-left:auto; display:flex; align-items:center; gap:8px; height:34px; padding:0 8px 0 10px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+  color:var(--soft); font-size:12.5px; min-width:206px; transition:all var(--t);
+}
+.cmdk:hover{border-color:var(--line-strong); color:var(--body); background:var(--surface-2)}
+.cmdk .icon{width:14px;height:14px}
+.cmdk kbd{margin-left:auto; font-family:var(--sans); font-size:10.5px; font-weight:500;
+  color:var(--soft); background:var(--muted); border:1px solid var(--line);
+  border-radius:4px; padding:1px 5px; letter-spacing:.02em}
+.theme-toggle{width:34px;height:34px;border-radius:var(--r-sm);border:1px solid var(--line);
+  background:var(--surface);color:var(--body);display:grid;place-items:center;flex:none;
+  transition:all var(--t)}
+.theme-toggle:hover{background:var(--muted);color:var(--ink);border-color:var(--line-strong)}
+.theme-toggle .icon{width:16px;height:16px}
+.runbox{
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm);
+  padding:4px 5px 4px 9px; max-width:100%;
+}
+.runbox.is-running{background:var(--primary-soft); border-color:var(--primary-line)}
+.runbox .what{font-size:12px;color:var(--body);max-width:220px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.runbox .what b{color:var(--ink); font-weight:600}
+.mini-bar{width:56px;height:3px;border-radius:2px;background:var(--muted);overflow:hidden}
+.mini-bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .4s}
+.spinner{width:13px;height:13px;border:2px solid var(--primary-line);border-top-color:var(--primary);
+  border-radius:50%;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================ VIEWS ====== */
+.view{display:none; padding:var(--s5); max-width:1480px; width:100%; margin:0 auto}
+.view.active{display:block; animation:rise .24s cubic-bezier(.4,0,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm); margin-bottom:var(--s4); overflow:hidden}
+.card-head{padding:var(--s4) var(--s5); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:var(--s3); flex-wrap:wrap; min-height:60px}
+.card-head h2{font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+.card-head p{font-size:12px; color:var(--soft); margin-top:1px}
+.card-head .right{margin-left:auto; display:flex; gap:var(--s2); flex-wrap:wrap; align-items:center}
+.card-body{padding:var(--s5)}
+.card-body.tight{padding:var(--s3) var(--s5)}
+
+/* ============================================================ FORMS ====== */
+.grid{display:grid; gap:var(--s4)}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field label{font-size:11.5px; font-weight:600; color:var(--ink); letter-spacing:.01em}
+.field .help{font-size:11px; color:var(--soft); font-weight:400}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%; background:var(--surface); border:1px solid var(--input-border); border-radius:var(--r-sm);
+  padding:8px 11px; font-size:13.5px; color:var(--ink); transition:border-color var(--t), box-shadow var(--t);
+  box-shadow:0 1px 1px rgba(16,24,40,.03);
+}
+input:hover,select:hover,textarea:hover{border-color:var(--line-strong)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent)}
+input::placeholder,textarea::placeholder{color:var(--soft); opacity:.85}
+textarea{min-height:112px; resize:vertical; font-family:var(--sans); line-height:1.65}
+select{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%237C8492' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3.5 5.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; padding-right:30px}
+input[type=checkbox]{accent-color:var(--primary)}
+
+.combo{position:relative}
+.combo-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%237C8492' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3.5 5.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; padding-right:30px}
+.combo-menu{display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:40;
+  max-height:240px; overflow-y:auto; background:var(--surface); border:1px solid var(--line-strong);
+  border-radius:var(--r-sm); box-shadow:var(--shadow-lg); padding:4px}
+.combo-menu.open{display:block}
+.combo-opt{display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:6px 8px; border-radius:5px; font-size:13px; color:var(--ink); cursor:pointer; user-select:none}
+.combo-opt:hover,.combo-opt.hi{background:var(--muted); color:var(--ink)}
+.combo-opt.hi{background:var(--primary-soft); color:var(--primary)}
+.combo-opt .combo-code{font-family:var(--mono); font-size:10.5px; color:var(--soft)}
+.combo-opt.hi .combo-code{color:var(--primary)}
+.combo-opt.picked{background:var(--primary-soft); color:var(--primary)}
+.combo-opt-label{display:flex; align-items:center; gap:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.combo-opt-label .icon{width:13px; height:13px; flex:none; color:var(--primary)}
+.combo-empty{padding:9px; font-size:13px; color:var(--soft)}
+.multi-combo{display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:4px 5px;
+  border:1px solid var(--input-border); border-radius:var(--r-sm); background:var(--surface);
+  transition:border-color var(--t), box-shadow var(--t); cursor:text; min-height:37px;
+  box-shadow:0 1px 1px rgba(16,24,40,.03)}
+.multi-combo:focus-within{border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent)}
+.multi-combo .combo-input{border:none; padding:4px 2px; flex:1 1 90px; min-width:90px;
+  background-image:none; box-shadow:none}
+.multi-combo .combo-input:focus{box-shadow:none}
+.combo-chips{display:contents}
+.combo-chip{display:inline-flex; align-items:center; gap:4px; padding:2px 4px 2px 8px; border-radius:999px;
+  background:var(--primary-soft); color:var(--primary); font-size:12px; white-space:nowrap;
+  border:1px solid var(--primary-line)}
+.combo-chip .combo-code{font-family:var(--mono); font-size:10.5px; color:var(--primary); opacity:.8}
+.combo-chip button{border:none; background:none; color:inherit; cursor:pointer; padding:2px; line-height:1;
+  display:flex; opacity:.6; border-radius:50%}
+.combo-chip button:hover{opacity:1; background:color-mix(in srgb, var(--primary) 15%, transparent)}
+.combo-chip button .icon{width:10px; height:10px}
+.switch{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--body); cursor:pointer}
+.switch input{appearance:none;width:32px;height:18px;border-radius:999px;background:var(--line-strong);
+  position:relative;transition:background var(--t);flex:none;cursor:pointer;border:none}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;
+  border-radius:50%;background:#fff;transition:transform var(--t);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--primary)}
+.switch input:checked::after{transform:translateX(14px)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 13px;border-radius:var(--r-sm);border:1px solid transparent;
+  font-size:13px;font-weight:550;white-space:nowrap;transition:all var(--t); line-height:1.35}
+.btn .icon{width:15px;height:15px}
+.btn-primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+  box-shadow:0 1px 2px rgba(16,24,40,.10), inset 0 1px 0 rgba(255,255,255,.12)}
+.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-ghost{background:var(--surface);color:var(--body);border-color:var(--line-strong)}
+.btn-ghost:hover{background:var(--muted);color:var(--ink);border-color:var(--soft)}
+.btn-soft{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-line)}
+.btn-soft:hover{background:color-mix(in srgb, var(--primary) 14%, transparent)}
+.btn-danger{background:var(--surface);color:var(--danger);border-color:var(--danger-line)}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-sm{padding:5px 9px;font-size:12px;border-radius:6px}
+.btn-sm .icon{width:14px;height:14px}
+.btn-icon{padding:6px;border-radius:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
+/* ============================================================= KPIS ====== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s3);
+  margin-bottom:var(--s4)}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s4) var(--s4) var(--s4); position:relative; box-shadow:var(--shadow-sm); overflow:hidden}
+.kpi::after{content:'';position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(16,185,129,.35),transparent)}
+.kpi .k{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:550;
+  color:var(--soft); letter-spacing:.01em}
+.kpi .k .icon{width:14px;height:14px}
+.kpi .v{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink);
+  letter-spacing:-.025em;margin-top:10px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi-note{margin-top:8px;font-size:11px;color:var(--soft);display:flex;align-items:center;gap:4px;
+  min-height:15px}
+.kpi-note .icon{width:11px;height:11px}
+.kpi.hi .k .icon{color:var(--primary)}
+.kpi.ok .k .icon{color:var(--success)}
+.kpi.warn .k .icon{color:var(--warn)}
+.kpi.danger .k .icon{color:var(--danger)}
+.kpi.purple .k .icon{color:var(--insight)}
+.kpi.blue .k .icon{color:var(--accent)}
+.kpi.hi{background:linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, var(--surface)), var(--surface))}
+
+/* ============================================================ CHARTS ====== */
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:var(--s4);margin-bottom:var(--s4);align-items:stretch}
+@media (max-width:1000px){ .chart-row{grid-template-columns:1fr} }
+.chart-card{display:flex;flex-direction:column;height:100%}
+.chart-card .card-body{flex:1}
+.bars{display:flex;flex-direction:column;gap:11px;margin-top:2px}
+.bar-row{display:grid;grid-template-columns:minmax(0,170px) 1fr auto;align-items:center;gap:12px}
+.bar-row .lbl{font-size:12px;color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#047857,#10B981);
+  transition:width .5s cubic-bezier(.4,0,.2,1)}
+.bar-row .cnt{font-family:var(--mono);font-size:11.5px;color:var(--soft);min-width:28px;text-align:right}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--s4);flex:1;justify-content:center}
+.donut-figure{position:relative;flex:none}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-center b{font-family:var(--mono);font-size:22px;color:var(--ink);letter-spacing:-.02em;line-height:1}
+.donut-center span{font-size:10.5px;color:var(--soft);margin-top:3px}
+.donut-legend{display:flex;flex-direction:column;gap:6px;width:100%}
+.donut-legend .row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;font-size:12px}
+.donut-legend .sw{width:8px;height:8px;border-radius:2px;flex:none}
+.donut-legend .name{display:flex;align-items:center;gap:7px;min-width:0;color:var(--body)}
+.donut-legend .name b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donut-legend .cnt{font-family:var(--mono);color:var(--ink);font-weight:500;text-align:right;font-size:11.5px}
+.donut-legend .pct{font-family:var(--mono);color:var(--soft);text-align:right;min-width:34px;font-size:11px}
+
+/* ========================================================== SPOTLIGHT ==== */
+.spotlight{display:flex;flex-direction:column;gap:var(--s4)}
+.spot-card{background:var(--secondary);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);
+  display:flex;flex-direction:column;gap:11px}
+.spot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
+.spot-rank{font-family:var(--mono);font-size:11px;color:var(--soft)}
+.spot-adv{font-size:15px;font-weight:600;color:var(--ink);word-break:break-word;letter-spacing:-.01em}
+.spot-meta{font-size:11.5px;color:var(--soft);margin-top:3px}
+.spot-text{font-size:13px;color:var(--secondary-fg);line-height:1.65;opacity:.82;
+  max-height:4.95em;overflow:hidden}
+.spot-chips{display:flex;gap:6px;flex-wrap:wrap}
+.spot-actions{display:flex;gap:6px;margin-top:2px}
+.carousel-nav{display:flex;align-items:center;justify-content:center;gap:2px;
+  background:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px;align-self:center}
+.carousel-arrow{width:32px;height:32px;border-radius:999px;background:var(--surface);color:var(--body);
+  display:grid;place-items:center;flex:none;transition:all var(--t);border:1px solid var(--line)}
+.carousel-arrow:hover{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.carousel-arrow:disabled{opacity:.35;cursor:not-allowed;background:var(--surface);color:var(--soft)}
+.carousel-arrow .icon{width:16px;height:16px}
+.carousel-dots{display:flex;align-items:center;gap:6px;padding:0 10px}
+.carousel-dot{height:6px;width:6px;border-radius:999px;background:var(--line-strong);border:none;
+  padding:0;cursor:pointer;transition:width .3s,background .3s;position:relative;overflow:hidden;flex:none}
+.carousel-dot.active{width:26px;background:var(--primary-line)}
+.carousel-dot.active i{position:absolute;inset:0;background:var(--primary);border-radius:999px;
+  animation:fillDot 6s linear;transform-origin:left;display:block}
+@keyframes fillDot{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* =========================================================== INSIGHTS ==== */
+.insight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s3);
+  margin-bottom:var(--s4)}
+.insight-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s4);
+  display:flex;flex-direction:column;gap:9px; box-shadow:var(--shadow-sm)}
+.insight-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.insight-tag{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.insight-tag .icon{width:15px;height:15px}
+.insight-tag.tone-insight{color:var(--insight)}
+.insight-tag.tone-warn{color:var(--warn)}
+.insight-tag.tone-success{color:var(--success)}
+.insight-dismiss{width:22px;height:22px;border-radius:6px;background:none;border:none;
+  color:var(--soft);display:grid;place-items:center;flex:none;transition:all var(--t)}
+.insight-dismiss:hover{background:var(--muted);color:var(--ink)}
+.insight-dismiss .icon{width:13px;height:13px}
+.insight-body{font-size:12.5px;color:var(--body);line-height:1.55;flex:1}
+.insight-body b{color:var(--ink);font-weight:600}
+.insight-foot{display:flex;justify-content:flex-end}
+
+/* ============================================================ TABLE ====== */
+.table-wrap{overflow-x:auto;overflow-y:auto;max-height:min(62vh,720px);
+  border-top:1px solid var(--line)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);color:var(--soft);
+  font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none;transition:color var(--t),background var(--t)}
+th.sortable:hover{color:var(--ink);background:var(--muted)}
+th.sorted{color:var(--ink)}
+th .sort{opacity:0;margin-left:4px;font-size:9px}
+th.sorted .sort{opacity:1;color:var(--primary)}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body)}
+tbody tr{transition:background var(--t)}
+tbody tr:hover td{background:var(--muted)}
+tbody tr:last-child td{border-bottom:none}
+td .primary-text{color:var(--ink);font-weight:500}
+td .sub{font-size:11px;color:var(--soft);margin-top:2px}
+.rank{font-family:var(--mono);color:var(--soft);font-size:11px}
+.rank.top{color:var(--primary);font-weight:600}
+.cell-text{max-width:600px;line-height:1.55}
+.link-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.result-row{cursor:pointer}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;
+  font-size:11px;font-weight:550;line-height:1.6;white-space:nowrap;border:1px solid transparent}
+.chip-blue{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
+.chip-strong{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.chip-accent{background:var(--accent-bg);color:var(--accent);border-color:var(--accent-line)}
+.chip-ok{background:var(--success-bg);color:var(--success);border-color:var(--success-line)}
+.chip-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+.chip-mute{background:var(--muted);color:var(--body);border-color:var(--line)}
+.chip-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:var(--s3);
+  align-items:end}
+.filters .wide{grid-column:span 2}
+.result-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px var(--s5);border-top:1px solid var(--line);font-size:12px;color:var(--soft);
+  background:var(--surface-2)}
+.result-line b{color:var(--ink);font-family:var(--mono);font-weight:500}
+
+/* =========================================================== CONSOLE ===== */
+.console{background:#07090C;border:1px solid #1B2027;border-radius:var(--r);padding:var(--s3) var(--s4);
+  height:236px;overflow-y:auto;font-family:var(--mono);font-size:11.5px;line-height:1.8}
+.console .ln{display:flex;gap:10px;white-space:pre-wrap;word-break:break-word}
+.console .ts{color:#4B5563;flex:none}
+.lv-info{color:#9CA3AF} .lv-ok{color:#34D399} .lv-warn{color:#FBBF24} .lv-error{color:#F87171}
+.console-empty{color:#4B5563}
+
+/* ============================================================ EMPTY ====== */
+.empty{text-align:center;padding:64px var(--s5)}
+.empty .ring{width:46px;height:46px;border-radius:12px;background:var(--primary-soft);
+  border:1px solid var(--primary-line);
+  display:grid;place-items:center;margin:0 auto var(--s3);color:var(--primary)}
+.empty .ring .icon{width:21px;height:21px}
+.empty h3{font-size:14.5px;margin-bottom:5px}
+.empty p{font-size:13px;color:var(--soft);max-width:420px;margin:0 auto var(--s4);line-height:1.6}
+
+/* skeleton */
+.sk{height:11px;border-radius:4px;background:linear-gradient(90deg,var(--skeleton-a) 25%,var(--skeleton-b) 37%,var(--skeleton-a) 63%);
+  background-size:400% 100%;animation:sh 1.3s ease infinite}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ======================================================== COMPETITORS ==== */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:var(--s4)}
+.comp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);overflow:hidden;transition:box-shadow var(--t),border-color var(--t),transform var(--t)}
+.comp:hover{box-shadow:var(--shadow);border-color:var(--line-strong);transform:translateY(-1px)}
+.comp-top{padding:var(--s4) var(--s4) var(--s3);display:flex;gap:var(--s3);align-items:flex-start}
+.avatar{width:36px;height:36px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:14px;
+  border:1px solid var(--primary-line)}
+.comp h3{font-size:14px;word-break:break-word}
+.comp .meta{font-size:11px;color:var(--soft);margin-top:2px}
+.comp-figure{padding:0 var(--s4) var(--s3);display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.comp-figure .big{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--ink);
+  line-height:1;letter-spacing:-.03em}
+.comp-figure .unit{font-size:11.5px;color:var(--soft)}
+.spark{padding:0 var(--s4) var(--s3)}
+.spark svg{width:100%;height:40px;display:block;overflow:visible}
+.comp-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.comp-stats div{background:var(--surface);padding:9px var(--s4)}
+.comp-stats .l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.comp-stats .v{font-family:var(--mono);font-size:12.5px;color:var(--ink);margin-top:2px}
+.history{padding:10px var(--s4);max-height:132px;overflow-y:auto}
+.history .h-row{display:flex;justify-content:space-between;align-items:center;
+  font-size:11.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.history .h-row:last-child{border-bottom:none}
+.history .h-row span:first-child{color:var(--soft);font-family:var(--mono);font-size:11px}
+.comp-actions{display:flex;gap:6px;padding:var(--s3) var(--s4) var(--s4);flex-wrap:wrap}
+.comp.pinned{border-color:var(--warn-line);box-shadow:0 0 0 1px var(--warn-line),var(--shadow-sm)}
+.comp-star{margin-left:auto;flex:none;width:30px;height:30px;padding:0;border-radius:8px;
+  border:1px solid transparent;background:none;display:grid;place-items:center;
+  font-size:15px;line-height:1;opacity:.4;filter:grayscale(1);
+  transition:opacity var(--t),background var(--t),border-color var(--t),
+    transform var(--t),filter var(--t)}
+.comp-star:hover{opacity:1;filter:none;background:var(--warn-bg);border-color:var(--warn-line);
+  transform:scale(1.06)}
+.comp-star.on{opacity:1;filter:none;background:var(--warn-bg);border-color:var(--warn-line)}
+
+/* ============================================================ ANALYSE ==== */
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s4)}
+.an-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);text-align:left;overflow:hidden;cursor:pointer;
+  transition:box-shadow var(--t),border-color var(--t),transform var(--t);display:flex;flex-direction:column}
+.an-card:hover{box-shadow:var(--shadow);border-color:var(--line-strong);transform:translateY(-1px)}
+.an-top{padding:var(--s4) var(--s4) var(--s3);display:flex;gap:var(--s3);align-items:flex-start}
+.an-card h3{font-size:14px;word-break:break-word}
+.an-card .meta{font-size:11px;color:var(--soft);margin-top:2px}
+.an-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border-top:1px solid var(--line);margin-top:auto}
+.an-stats div{background:var(--surface);padding:9px var(--s4)}
+.an-stats .l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.an-stats .v{font-family:var(--mono);font-size:15px;color:var(--ink);margin-top:2px}
+.an-foot{padding:10px var(--s4);display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  border-top:1px solid var(--line); background:var(--surface-2)}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(3,7,15,.62);
+  backdrop-filter:blur(3px);
+  display:none;place-items:center;padding:var(--s5);overflow-y:auto}
+.overlay.open{display:grid}
+body.modal-open{overflow:hidden}
+.modal{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg); width:min(760px,100%);max-height:86vh;overflow-y:auto;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);
+  padding:var(--s5) var(--s5) var(--s4);border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:16px;word-break:break-word;letter-spacing:-.015em}
+.modal-head p{font-size:12px;color:var(--soft);margin-top:3px}
+.modal-body{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.modal-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s3)}
+.modal-stat{background:var(--secondary);border:1px solid var(--line);border-radius:var(--r);padding:11px var(--s4)}
+.modal-stat .l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--soft);font-weight:600}
+.modal-stat .v{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--ink);
+  margin-top:4px;line-height:1}
+.an-highlight{border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);
+  display:flex;flex-direction:column;gap:9px; background:var(--surface-2)}
+.an-highlight h4{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft)}
+.an-figure{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.an-figure b{font-family:var(--mono);font-size:20px;color:var(--ink);letter-spacing:-.02em}
+.an-figure span{font-size:11.5px;color:var(--soft)}
+.an-text{font-size:12.5px;line-height:1.55;color:var(--body)}
+.an-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* oldest creatives list (age counted to today) */
+.an-oldest{border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);
+  display:flex;flex-direction:column;gap:2px; background:var(--surface-2)}
+.an-oldest h4{font-size:10px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--soft);margin-bottom:8px}
+.an-older-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;
+  border-top:1px dashed var(--line)}
+.an-older-row:first-of-type{border-top:none;padding-top:2px}
+.an-older-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.an-older-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.an-older-head b{font-family:var(--mono);font-size:13.5px;color:var(--ink);
+  letter-spacing:-.01em}
+.an-older-row .an-text{max-height:2.6em;overflow:hidden}
+.an-older-row .rank{min-width:18px;padding-top:2px}
+
+/* =========================================================== TOASTS ====== */
+.toasts{position:fixed;right:var(--s5);bottom:var(--s5);z-index:300;display:flex;
+  flex-direction:column;gap:var(--s2);max-width:min(380px,90vw)}
+.toast{display:flex;gap:9px;align-items:flex-start;background:var(--surface);
+  border:1px solid var(--line-strong);border-left:2px solid var(--primary);border-radius:var(--r-sm);
+  padding:11px 13px;box-shadow:var(--shadow-lg);animation:slide .22s cubic-bezier(.4,0,.2,1)}
+.toast.err{border-left-color:var(--danger)} .toast.ok{border-left-color:var(--success)}
+.toast .icon{width:15px;height:15px;flex:none;margin-top:2px}
+.toast.err .icon{color:var(--danger)} .toast.ok .icon{color:var(--success)} .toast .icon{color:var(--primary)}
+.toast p{font-size:12.5px;color:var(--ink)}
+@keyframes slide{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+
+/* =========================================================== BANNER ====== */
+.banner{display:none;align-items:flex-start;gap:10px;background:var(--danger-bg);
+  border:1px solid var(--danger-line);border-radius:var(--r-sm);padding:10px 13px;
+  margin-bottom:var(--s4);font-size:12.5px;color:var(--ink);line-height:1.55}
+.banner.show{display:flex}
+.banner .icon{color:var(--danger);flex:none;margin-top:1px}
+.note{display:flex;gap:9px;align-items:flex-start;background:var(--accent-bg);
+  border:1px solid var(--accent-line);border-radius:var(--r-sm);padding:10px 13px;
+  font-size:12px;color:var(--body);line-height:1.6}
+.note .icon{color:var(--accent);flex:none;margin-top:1px;width:15px;height:15px}
+.note b{color:var(--ink);font-weight:600}
+.note code, .banner code{font-family:var(--mono); font-size:.92em; background:var(--surface);
+  border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:var(--ink)}
+
+/* ====================================================== COMMAND PALETTE == */
+.palette-overlay{place-items:start center;padding-top:12vh}
+.palette{width:min(560px,100%);background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden;animation:pop .16s ease}
+.palette-input{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.palette-input .icon{color:var(--soft);width:16px;height:16px}
+.palette-input input{border:none;background:none;box-shadow:none;padding:0;font-size:14px;color:var(--ink)}
+.palette-input input:focus{box-shadow:none;border:none}
+.palette-list{max-height:320px;overflow-y:auto;padding:6px}
+.palette-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:9px 10px;border-radius:6px;background:none;border:none;color:var(--body);font-size:13px}
+.palette-item .icon{width:15px;height:15px;color:var(--soft)}
+.palette-item .p-sub{margin-left:auto;font-size:11px;color:var(--soft)}
+.palette-item.hi,.palette-item:hover{background:var(--primary-soft);color:var(--primary)}
+.palette-item.hi .icon,.palette-item:hover .icon{color:var(--primary)}
+.palette-empty{padding:18px;text-align:center;font-size:12.5px;color:var(--soft)}
+.palette-foot{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);
+  font-size:10.5px;color:var(--soft);background:var(--surface-2)}
+.palette-foot kbd{font-family:var(--sans);background:var(--muted);border:1px solid var(--line);
+  border-radius:4px;padding:1px 5px;font-size:10px}
+
+/* ======================================================== RESPONSIVE ===== */
+@media (max-width:1100px){ .filters .wide{grid-column:span 1} }
+@media (max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{width:100%!important;height:auto;position:static;flex-direction:row;align-items:center;
+    border-right:none;border-bottom:1px solid var(--line);overflow-x:auto;padding-right:var(--s3)}
+  .brand{padding:var(--s3) var(--s3) var(--s3) var(--s4)}
+  .brand-text,.workspace,.side-collapse{display:none}
+  .nav{flex-direction:row;padding:0;gap:2px;flex:1;overflow:visible}
+  .nav-label,.side-foot,.nav-item .tag{display:none}
+  .nav-item{white-space:nowrap;padding:0 10px;font-size:13px;
+    border-radius:6px;box-shadow:none!important}
+  .nav-item[aria-current="page"]{box-shadow:none!important}
+  .view{padding:var(--s4)}
+  .topbar{padding:9px var(--s4);min-height:0}
+  .topbar h1{font-size:15px}
+  .cmdk{margin-left:auto;min-width:0;width:34px;padding:0;justify-content:center}
+  .cmdk span,.cmdk kbd{display:none}
+  .runbox{order:3;width:100%;justify-content:space-between;margin-top:2px}
+}
+@media (max-width:560px){
+  .card-head,.card-body{padding:var(--s4)}
+  .kpi .v{font-size:22px}
+  .comp-grid,.an-grid{grid-template-columns:1fr}
+  .chart-row{gap:var(--s3)}
+  .toasts{right:var(--s3);bottom:var(--s3);left:var(--s3);max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 5 4c0 4 3 7 7 7Z"/><path d="M12 13c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6Z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-13.7-5.3L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.3L20 16"/><path d="M20 20v-4h-4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5"/><path d="M19 5 11 13"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V19l-3.6-2v-4.6z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 2.8 20h18.4z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.2 2.4 3.3 5.4 3.3 8.5S14.2 18.1 12 20.5c-2.2-2.4-3.3-5.4-3.3-8.5S9.8 5.9 12 3.5Z"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5c3 0 6 3 6 6 0 4-4 7.5-7.5 9-1.5-3.5-5-7-8.5-8.5 1.5-3.5 5-6.5 10-6.5Z"/><circle cx="14" cy="10" r="1.6"/><path d="M6.5 17.5 4 20"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 1.8 4.7L18.5 10l-4.7 1.8L12 16l-1.8-4.2L5.5 10l4.7-1.3z"/><path d="M18 17.5 19 20l2.5 1-2.5 1L18 24.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.1M3.5 12h.1M3.5 18h.1"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3.4" height="6" rx="1"/><rect x="12" y="7" width="3.4" height="10" rx="1"/><rect x="18" y="13" width="3.4" height="4" rx="1"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <!-- ===================================================== SIDEBAR ==== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon"><use href="#i-pulse"/></svg></div>
+      <div class="brand-text"><b>Arbitra</b><span>Ad intelligence</span></div>
+      <button class="side-collapse" id="sideCollapse" onclick="toggleSidebar()"
+        title="Collapse sidebar" aria-label="Collapse sidebar">
+        <svg class="icon"><use href="#i-chevron-left"/></svg></button>
+    </div>
+    <div class="workspace">
+      <span class="ws-mark">A</span>
+      <div class="ws-meta"><b>Arbitra Workspace</b><span>Local instance</span></div>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <div class="nav-label">Discover</div>
+      <button class="nav-item" data-view="research" title="Research" aria-current="page">
+        <svg class="icon"><use href="#i-search"/></svg> Research</button>
+      <button class="nav-item" data-view="results" title="Results">
+        <svg class="icon"><use href="#i-table"/></svg> Results <span class="tag" id="navResults"></span></button>
+      <button class="nav-item" data-view="green" title="Green Ocean">
+        <svg class="icon"><use href="#i-sprout"/></svg> Green Ocean <span class="tag" id="navGreen"></span></button>
+      <div class="nav-label">Monitor</div>
+      <button class="nav-item" data-view="analyse" title="Analyse">
+        <svg class="icon"><use href="#i-chart"/></svg> Analyse <span class="tag" id="navAnalyse"></span></button>
+      <button class="nav-item" data-view="tracker" title="Competitors">
+        <svg class="icon"><use href="#i-target"/></svg> Competitors <span class="tag" id="navComp"></span></button>
+      <div class="nav-label">Tools</div>
+      <button class="nav-item" data-view="media" title="Download Creatives">
+        <svg class="icon"><use href="#i-download"/></svg> Download Creatives</button>
+      <button class="nav-item" data-view="history" title="Past Runs">
+        <svg class="icon"><use href="#i-clock"/></svg> Past Runs</button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user">
+        <span class="avatar">OP</span>
+        <div class="who"><b>Local operator</b><span>Owner</span></div>
+      </div>
+      <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Backend connected</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ==================================================== TOPBAR ==== -->
+    <header class="topbar">
+      <div class="heading">
+        <div class="crumbs">
+          <span>Workspace</span>
+          <svg class="icon"><use href="#i-chevron-right"/></svg>
+          <b id="crumbView">Keyword Research</b>
+        </div>
+        <h1 id="viewTitle">Keyword Research</h1>
+        <div class="sub" id="viewSub">Pull live ads from the Meta Ad Library</div>
+      </div>
+      <button class="cmdk" onclick="openPalette()" title="Search and jump (Ctrl K)"
+        aria-label="Open command palette">
+        <svg class="icon"><use href="#i-search"/></svg><span>Search or jump to…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="runbox" id="runBox">
+        <span class="chip chip-mute chip-dot" id="runPill">idle</span>
+        <span class="what" id="runWhat">No job running</span>
+        <div class="mini-bar"><i id="runBar"></i></div>
+        <button class="btn btn-ghost btn-sm btn-icon" id="stopBtn" onclick="stopRun()" disabled
+          title="Stop the running job" aria-label="Stop the running job">
+          <svg class="icon"><use href="#i-stop"/></svg></button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"
+        title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon"><use href="#i-moon"/></svg></button>
+    </header>
+
+    <!-- =================================================== RESEARCH ==== -->
+    <section class="view active" id="view-research">
+      <div class="banner" id="offlineBanner">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <div><b>Backend not reachable.</b> Start it with <code>run.bat</code> (or
+          <code>python server.py</code>) and reload <code>http://127.0.0.1:8899</code>.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Keyword research</h2><p>One keyword per line — each is searched in order</p></div>
+          <div class="right">
+            <button class="btn btn-ghost" id="stopBtn2" onclick="stopRun()" disabled>
+              <svg class="icon"><use href="#i-stop"/></svg> Stop</button>
+            <button class="btn btn-primary" id="runBtn" onclick="startRun()">
+              <svg class="icon"><use href="#i-play"/></svg> Run research</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field" style="margin-bottom:var(--s4)">
+            <label for="keywords">Keywords</label>
+            <textarea id="keywords" dir="auto" placeholder="Type ad library keywords here"></textarea>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <div class="field"><label for="country">Country <span class="help">(blank = all countries)</span></label>
+              <div class="combo multi-combo">
+                <span class="combo-chips" id="country_chips"></span>
+                <input type="text" id="country" class="combo-input" autocomplete="off" placeholder="ALL — type to add a country…">
+                <div class="combo-menu" id="country_menu"></div>
+              </div>
+            </div>
+            <div class="field"><label for="maxAds">Max ads per keyword</label>
+              <input type="number" id="maxAds" value="300" min="10" max="5000">
+              <span class="help">Higher = deeper, slower</span></div>
+            <div class="field"><label for="minDupes">Min duplicates to keep</label>
+              <input type="number" id="minDupes" value="1" min="1" max="500">
+              <span class="help">1 keeps everything</span></div>
+            <div class="field"><label for="delay">Delay between requests</label>
+              <input type="number" id="delay" value="1.5" min="0.5" max="10" step="0.5">
+              <span class="help">Seconds — raise if throttled</span></div>
+            <div class="field"><label for="rFrom">Launched from <span class="help">(optional)</span></label>
+              <input type="date" id="rFrom" onchange="updateWindowHint()"></div>
+            <div class="field"><label for="rTo">Launched to <span class="help">(optional)</span></label>
+              <input type="date" id="rTo" onchange="updateWindowHint()"></div>
+            <div class="field" style="justify-content:flex-end;gap:8px">
+              <label class="switch"><input type="checkbox" id="inactive"><span>Include inactive ads</span></label>
+              <label class="switch"><input type="checkbox" id="dateStrict" checked onchange="updateWindowHint()">
+                <span>Only ads launched in the window</span></label>
+            </div>
+          </div>
+          <div class="note" id="windowHint" style="margin-top:var(--s4);display:none">
+            <svg class="icon"><use href="#i-info"/></svg><div id="windowHintText"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Activity log</h2><p>Live output from the running job</p></div>
+          <div class="right">
+            <a id="excelLink" class="btn btn-soft btn-sm" style="display:none" href="#" download>
+              <svg class="icon"><use href="#i-download"/></svg> Excel report</a>
+            <button class="btn btn-ghost btn-sm" onclick="go('results')">
+              <svg class="icon"><use href="#i-table"/></svg> View results</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="console" id="console"><div class="console-empty">
+            Ready. Enter keywords above and press “Run research”.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== RESULTS ==== -->
+    <section class="view" id="view-results">
+      <div class="kpis">
+        <div class="kpi blue"><div class="k"><svg class="icon"><use href="#i-layers"/></svg>Ads collected</div><div class="v" id="kAds">0</div><div class="kpi-note" id="kAdsNote"></div></div>
+        <div class="kpi hi"><div class="k"><svg class="icon"><use href="#i-sparkles"/></svg>Scaled (10+ dupes)</div><div class="v" id="kWin">0</div><div class="kpi-note" id="kWinNote"></div></div>
+        <div class="kpi purple"><div class="k"><svg class="icon"><use href="#i-user"/></svg>Advertisers</div><div class="v" id="kPages">0</div><div class="kpi-note" id="kPagesNote"></div></div>
+        <div class="kpi warn"><div class="k"><svg class="icon"><use href="#i-arrow-up"/></svg>Top duplicates</div><div class="v" id="kMax">0</div><div class="kpi-note" id="kMaxNote"></div></div>
+      </div>
+
+      <div class="chart-row">
+        <div class="card chart-card">
+          <div class="card-head"><div><h2>Top keywords by ads collected</h2><p>Where the volume in this run came from</p></div></div>
+          <div class="card-body" id="keywordBars"></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><div><h2>Scale level breakdown</h2><p>How ads split by duplicate count</p></div></div>
+          <div class="card-body" id="levelDonut"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h2>Top ad spotlight</h2><p>The highest-duplicate ads in this run, one at a time</p></div></div>
+        <div class="card-body" id="spotlight"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Collected ads</h2><p id="resultSource">Live from the last run</p></div>
+          <div class="right">
+            <button class="btn btn-primary btn-sm" id="sendToCompBtn" onclick="sendResultsToCompetitors(this)">
+              <svg class="icon"><use href="#i-target"/></svg> Send to Competitors</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetFilters()">
+              <svg class="icon"><use href="#i-x"/></svg> Clear filters</button>
+            <button class="btn btn-soft btn-sm" onclick="exportCSV()">
+              <svg class="icon"><use href="#i-download"/></svg> Export CSV</button>
+          </div>
+        </div>
+        <div class="card-body tight">
+          <div class="filters">
+            <div class="field"><label for="fSearch">Search</label>
+              <input type="text" id="fSearch" dir="auto" placeholder="Text or advertiser…" oninput="applyFilters()"></div>
+            <div class="field"><label for="fKeyword">Keyword</label>
+              <select id="fKeyword" onchange="applyFilters()"><option value="">All keywords</option></select></div>
+            <div class="field"><label for="fLevel">Scale level</label>
+              <select id="fLevel" onchange="applyFilters()"><option value="">All levels</option></select></div>
+            <div class="field"><label for="fCta">CTA button</label>
+              <select id="fCta" onchange="applyFilters()"><option value="">All buttons</option></select></div>
+            <div class="field"><label for="fMin">Min dupes</label>
+              <input type="number" id="fMin" placeholder="0" oninput="applyFilters()"></div>
+            <div class="field"><label for="fMax">Max dupes</label>
+              <input type="number" id="fMax" placeholder="9999" oninput="applyFilters()"></div>
+            <div class="field"><label for="fMinTA">Min total ads</label>
+              <input type="number" id="fMinTA" placeholder="0" oninput="applyFilters()"></div>
+            <div class="field"><label for="fMaxTA">Max total ads</label>
+              <input type="number" id="fMaxTA" placeholder="9999" oninput="applyFilters()"></div>
+            <div class="field"><label for="fQuick">Launched within</label>
+              <select id="fQuick" onchange="applyQuickRange()">
+                <option value="">Custom range</option>
+                <option value="1">Last 1 day</option>
+                <option value="5">Last 5 days</option>
+                <option value="7">Last 7 days</option>
+                <option value="14">Last 14 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 3 months</option>
+              </select></div>
+            <div class="field"><label for="fFrom">Launched from</label>
+              <input type="date" id="fFrom" onchange="$('fQuick').value='';applyFilters()"></div>
+            <div class="field"><label for="fTo">Launched to</label>
+              <input type="date" id="fTo" onchange="$('fQuick').value='';applyFilters()"></div>
+            <div class="field" style="justify-content:flex-end;gap:8px">
+              <label class="switch"><input type="checkbox" id="fUnique" onchange="applyFilters()"><span>1 per advertiser</span></label>
+              <label class="switch"><input type="checkbox" id="fVideo" onchange="applyFilters()"><span>Video only</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="result-line">
+          <svg class="icon" style="width:15px;height:15px;color:var(--soft)"><use href="#i-filter"/></svg>
+          Showing <b id="fCount">0</b> of <b id="tCount">0</b> ads
+          <span id="filterEcho" style="color:var(--soft)"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:52px">#</th>
+              <th class="sortable" onclick="sortBy('keyword')" data-k="keyword" style="width:130px">Keyword<span class="sort">▾</span></th>
+              <th class="sortable" onclick="sortBy('page_name')" data-k="page_name" style="width:180px">Advertiser<span class="sort">▾</span></th>
+              <th>Ad copy</th>
+              <th class="sortable" onclick="sortBy('started')" data-k="started" style="width:112px">Launched<span class="sort">▾</span></th>
+              <th class="sortable" onclick="sortBy('total_ads')" data-k="total_ads" style="width:96px">Total ads<span class="sort">▾</span></th>
+              <th class="sortable sorted" onclick="sortBy('dupes')" data-k="dupes" style="width:104px">Duplicates<span class="sort">▾</span></th>
+              <th style="width:210px">Open</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================================================ GREEN OCEAN ==== -->
+    <section class="view" id="view-green">
+      <div class="kpis">
+        <div class="kpi blue"><div class="k"><svg class="icon"><use href="#i-list"/></svg>Keywords checked</div><div class="v" id="gChecked">0</div><div class="kpi-note" id="gCheckedNote"></div></div>
+        <div class="kpi ok"><div class="k"><svg class="icon"><use href="#i-sprout"/></svg>Zero ads</div><div class="v" id="gFree">0</div><div class="kpi-note" id="gFreeNote"></div></div>
+        <div class="kpi warn"><div class="k"><svg class="icon"><use href="#i-minus"/></svg>Low competition</div><div class="v" id="gLow">0</div><div class="kpi-note" id="gLowNote"></div></div>
+        <div class="kpi danger"><div class="k"><svg class="icon"><use href="#i-alert"/></svg>Crowded</div><div class="v" id="gCrowd">0</div><div class="kpi-note" id="gCrowdNote"></div></div>
+      </div>
+
+      <div class="insight-row" id="greenInsights"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Green ocean scan</h2><p>Counts the ads running per keyword — zero means an open lane</p></div>
+          <div class="right">
+            <button class="btn btn-ghost" onclick="loadIllness()">
+              <svg class="icon"><use href="#i-list"/></svg> Load illness list</button>
+            <button class="btn btn-ghost" id="gStopBtn" onclick="stopRun()" disabled>
+              <svg class="icon"><use href="#i-stop"/></svg> Stop</button>
+            <button class="btn btn-primary" id="gRunBtn" onclick="startGreen()">
+              <svg class="icon"><use href="#i-play"/></svg> Start scan</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field" style="margin-bottom:var(--s4)">
+            <label for="gKeywords">Keywords to test</label>
+            <textarea id="gKeywords" dir="auto" placeholder="Hemorrhoids&#10;Diabetes&#10;Back pain"></textarea>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <div class="field"><label for="gCountry">Country</label>
+              <div class="combo"><input type="text" id="gCountry" class="combo-input" autocomplete="off" placeholder="Type to search…"><div class="combo-menu" id="gCountry_menu"></div></div>
+            </div>
+            <div class="field"><label for="gProbe">Probe depth</label>
+              <input type="number" id="gProbe" value="30" min="1" max="100">
+              <span class="help">Ads pulled before “crowded”</span></div>
+            <div class="field"><label for="gDelay">Delay between requests</label>
+              <input type="number" id="gDelay" value="1.5" min="0.5" max="10" step="0.5">
+              <span class="help">Seconds</span></div>
+            <div class="field" style="justify-content:flex-end">
+              <span class="help" id="gEta">Paste keywords to see an estimate</span></div>
+          </div>
+          <div class="note" style="margin-top:var(--s4)">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div>A lower probe depth scans a long list faster; 30 is enough to tell an open
+              lane from a busy one. Results stream in as each keyword is checked.</div>
+          </div>
+          <div class="console" id="gConsole" style="height:170px;margin-top:var(--s4)">
+            <div class="console-empty">Scan log — each keyword reports its verdict here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Keyword verdicts</h2><p id="gSummary">No scan yet</p></div>
+          <div class="right">
+            <label class="switch"><input type="checkbox" id="gOnlyFree" onchange="renderGreen()"><span>Zero-ad only</span></label>
+            <a id="gExcelLink" class="btn btn-soft btn-sm" style="display:none" href="#" download>
+              <svg class="icon"><use href="#i-download"/></svg> Excel</a>
+            <button class="btn btn-soft btn-sm" onclick="exportGreenCSV()">
+              <svg class="icon"><use href="#i-download"/></svg> CSV</button>
+          </div>
+        </div>
+        <div class="card-body tight">
+          <div class="field"><input type="text" id="gSearch" dir="auto"
+            placeholder="Filter keywords…" oninput="renderGreen()"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:52px">#</th><th>Keyword</th>
+              <th style="width:96px">Ads</th><th style="width:118px">Advertisers</th>
+              <th style="width:172px">Verdict</th><th style="width:190px">Top advertiser</th>
+              <th style="width:118px">Newest ad</th><th style="width:78px">Open</th>
+            </tr></thead>
+            <tbody id="gBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== TRACKER ==== -->
+    <section class="view" id="view-tracker">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Track a competitor</h2><p>Ad Library link, page ID, or advertiser name</p></div>
+          <div class="right">
+            <button class="btn btn-danger" id="delAllBtn" onclick="deleteAllCompetitors()" disabled
+              title="Delete every tracked competitor and its snapshot history">
+              <svg class="icon"><use href="#i-trash"/></svg> Delete all</button>
+            <button class="btn btn-primary" id="updAllBtn" onclick="updateCompetitors('all')">
+              <svg class="icon"><use href="#i-refresh"/></svg> Update all</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid" style="grid-template-columns:2fr 1fr 130px 150px auto;align-items:end">
+            <div class="field"><label for="cInput">Page URL, ID or name</label>
+              <input type="text" id="cInput" placeholder="facebook.com/ads/library/?view_all_page_id=…  ·  or  ·  Decathlon Maroc"></div>
+            <div class="field"><label for="cName">Label <span class="help">(optional)</span></label>
+              <input type="text" id="cName" placeholder="Main competitor"></div>
+            <div class="field"><label for="cCountry">Country <span class="help">(blank = all countries)</span></label>
+              <div class="combo multi-combo">
+                <span class="combo-chips" id="cCountry_chips"></span>
+                <input type="text" id="cCountry" class="combo-input" autocomplete="off" placeholder="ALL — type to add a country…">
+                <div class="combo-menu" id="cCountry_menu"></div>
+              </div>
+            </div>
+            <div class="field"><label for="cMax">Max ads each</label>
+              <input type="number" id="cMax" value="500" min="50" max="5000"></div>
+            <button class="btn btn-ghost" onclick="addCompetitor()">
+              <svg class="icon"><use href="#i-plus"/></svg> Add</button>
+          </div>
+          <div class="note" style="margin-top:var(--s4)">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div>Each update records the ads running now, the change since the previous check,
+              and the first/newest launch dates. Names resolve to the page actually advertising
+              in your country. If a competitor reaches the cap you'll see <b>500+</b> — raise
+              “Max ads each” for exact deltas.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h2>Tracker log</h2><p>Output of the latest update</p></div></div>
+        <div class="card-body"><div class="console" id="tConsole" style="height:150px">
+          <div class="console-empty">No update run yet.</div></div></div>
+      </div>
+
+      <div class="comp-grid" id="compGrid"></div>
+      <div class="card" id="compEmpty">
+        <div class="empty">
+          <div class="ring"><svg class="icon"><use href="#i-target"/></svg></div>
+          <h3>No competitor tracked yet</h3>
+          <p>Add an advertiser above, then press Update to record a baseline. Every later
+             update shows how many ads they added or cut since the last check.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================== ANALYSE ==== -->
+    <section class="view" id="view-analyse">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Analysed products</h2><p>One card per advertiser — click a card for the full breakdown</p></div>
+          <div class="right">
+            <button class="btn btn-ghost btn-sm" onclick="renderAnalyse()">
+              <svg class="icon"><use href="#i-refresh"/></svg> Refresh</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="note">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div>Build this list from <b>Results</b> — press the
+              <svg class="icon" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-chart"/></svg>
+              button on any ad and its advertiser lands here. Click a card for total images,
+              total videos, the most duplicated ad and the ad that has been running longest.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="an-grid" id="anGrid"></div>
+      <div class="card" id="anEmpty">
+        <div class="empty">
+          <div class="ring"><svg class="icon"><use href="#i-chart"/></svg></div>
+          <h3>Nothing analysed yet</h3>
+          <p>Open Results and press the chart button on an ad you want to dig into. Its advertiser
+             appears here as a card with every ad of that page in the run.</p>
+          <button class="btn btn-primary" onclick="go('results')">
+            <svg class="icon"><use href="#i-table"/></svg> Go to results</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ DOWNLOAD CREATIVES ==== -->
+    <section class="view" id="view-media">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Download page creatives</h2><p>Grab every video and image from a page's Ad Library ads</p></div>
+          <div class="right">
+            <button class="btn btn-ghost" id="mStopBtn" onclick="stopRun()" disabled>
+              <svg class="icon"><use href="#i-stop"/></svg> Stop</button>
+            <button class="btn btn-primary" id="mRunBtn" onclick="startMediaDownload()">
+              <svg class="icon"><use href="#i-download"/></svg> Download all</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid" style="grid-template-columns:2fr 140px 160px 160px 200px;align-items:end">
+            <div class="field"><label for="mInput">Facebook Ad Library page link</label>
+              <input type="text" id="mInput" placeholder="facebook.com/ads/library/?view_all_page_id=…  ·  or a raw page id"></div>
+            <div class="field"><label for="mMax">Max ads</label>
+              <input type="number" id="mMax" value="300" min="1" max="5000"></div>
+            <div class="field"><label for="mMediaType">Download</label>
+              <select id="mMediaType">
+                <option value="all">Images + videos</option>
+                <option value="images">Images only</option>
+                <option value="videos">Videos only</option>
+              </select></div>
+            <div class="field"><label for="mDupeFilter">Duplicates filter</label>
+              <select id="mDupeFilter">
+                <option value="">No filter</option>
+                <option value="duplicates">Duplicates only</option>
+              </select></div>
+            <div class="field" style="justify-content:flex-end">
+              <label class="switch"><input type="checkbox" id="mInactive" checked><span>Include inactive ads</span></label></div>
+          </div>
+          <div class="note" style="margin-top:var(--s4)">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div>Searches worldwide (not limited to one country) so nothing gets missed. Files land
+              on this computer under <code>downloads/&lt;page name&gt;_&lt;page id&gt;/</code> —
+              HD + SD video with its preview thumbnail, or images, depending on what you pick above.
+              With "Duplicates only" selected, ads that Meta hasn't grouped as a duplicate (run
+              only once) are skipped, and every saved file is prefixed with <code>dupN_</code> —
+              N being how many times that creative was duplicated.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Download creatives from ad links</h2>
+            <p>Paste one or many Ad Library ad links — each ad's media lands in its own folder</p></div>
+          <div class="right">
+            <button class="btn btn-ghost" id="lStopBtn" onclick="stopRun()" disabled>
+              <svg class="icon"><use href="#i-stop"/></svg> Stop</button>
+            <button class="btn btn-primary" id="lRunBtn" onclick="startLinkDownload()">
+              <svg class="icon"><use href="#i-download"/></svg> Download links</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field" style="margin-bottom:var(--s4)">
+            <label for="lInput" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>Ad Library ad links
+                <span class="help">(one per line — “Copy link” from any ad, or its numeric ad id)</span></span>
+              <span class="chip chip-mute" id="lCount" style="margin-left:auto">no links yet</span></label>
+            <textarea id="lInput" dir="auto" placeholder="facebook.com/ads/library/?id=1608699762938467&#10;facebook.com/ads/library/?id=1151289150115879&#10;…"></textarea>
+          </div>
+          <div class="grid" style="grid-template-columns:170px 190px;align-items:start">
+            <div class="field"><label for="lMediaType">Download</label>
+              <select id="lMediaType">
+                <option value="all">Images + videos</option>
+                <option value="images">Images only</option>
+                <option value="videos">Videos only</option>
+              </select></div>
+            <div class="field"><label for="lDelay">Delay between ads</label>
+              <input type="number" id="lDelay" value="1.5" min="0.5" max="10" step="0.5">
+              <span class="help">Seconds — raise it if Facebook throttles</span></div>
+          </div>
+          <div class="note" style="margin-top:var(--s4)">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div>Add as many ad links as you like and press <b>Download links</b> once — they are
+              downloaded in one batch. Files land under
+              <code>downloads/links_&lt;date&gt;/&lt;page name&gt;_&lt;ad id&gt;/</code> with HD + SD
+              video and its thumbnail, or the image creatives. <b>One main creative per ad</b>
+              (HD video first, then SD, then the image) is also copied to the top of the batch as
+              <code>1.mp4</code>, <code>2.mp4</code>, <code>3…</code> — a ready-to-use flat set in
+              the order you pasted the links. A link that no longer resolves to a live ad
+              (stopped/removed) is reported in the log and the rest of the batch still downloads.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h2>Download log</h2><p>Live output of the current grab</p></div></div>
+        <div class="card-body"><div class="console" id="mConsole">
+          <div class="console-empty">Paste an Ad Library page link or any ad links above and press a download button.</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Downloaded creatives</h2><p>Every page and ad link you've grabbed</p></div>
+          <div class="right"><button class="btn btn-ghost btn-sm" onclick="loadMediaJobs()">
+            <svg class="icon"><use href="#i-refresh"/></svg> Refresh</button></div>
+        </div>
+        <div class="table-wrap" style="max-height:none">
+          <table>
+            <thead><tr>
+              <th style="width:170px">Finished</th><th>Source</th>
+              <th style="width:70px">Ads</th><th style="width:90px">Images</th>
+              <th style="width:100px">Videos</th><th style="width:100px">Numbered</th>
+              <th style="width:220px">Actions</th>
+            </tr></thead>
+            <tbody id="mediaBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== PAST RUNS ==== -->
+    <section class="view" id="view-history">
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Past runs</h2><p>Reload a previous run or download its report</p></div>
+          <div class="right"><button class="btn btn-ghost btn-sm" onclick="loadJobs()">
+            <svg class="icon"><use href="#i-refresh"/></svg> Refresh</button></div>
+        </div>
+        <div class="table-wrap" style="max-height:none">
+          <table>
+            <thead><tr>
+              <th style="width:170px">Finished</th><th style="width:130px">Type</th>
+              <th>Keywords</th><th style="width:96px">Country</th>
+              <th style="width:86px">Rows</th><th style="width:360px">Actions</th>
+            </tr></thead>
+            <tbody id="jobsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="anOverlay" onclick="if(event.target===this)closeAnalyse()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <h2 id="anTitle" dir="auto">Product</h2>
+        <p id="anSub" dir="auto"></p>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeAnalyse()"
+        title="Close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body" id="anBody"></div>
+  </div>
+</div>
+
+<div class="overlay palette-overlay" id="paletteOverlay" onclick="if(event.target===this)closePalette()">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-input">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input type="text" id="paletteInput" placeholder="Search pages…" autocomplete="off"
+        oninput="renderPalette()" onkeydown="paletteKey(event)">
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+    <div class="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================== STATE === */
+const COUNTRIES=[
+// most used first
+['MA','Morocco'],['FR','France'],['ES','Spain'],['IT','Italy'],['DE','Germany'],
+['US','United States'],['GB','United Kingdom'],['SA','Saudi Arabia'],['AE','United Arab Emirates'],['EG','Egypt'],
+['DZ','Algeria'],['TN','Tunisia'],['KW','Kuwait'],['QA','Qatar'],['JO','Jordan'],['PL','Poland'],
+['RO','Romania'],['NL','Netherlands'],['BE','Belgium'],['CA','Canada'],
+// rest of the world, A→Z
+['AF','Afghanistan'],['AL','Albania'],['AS','American Samoa'],['AD','Andorra'],['AO','Angola'],
+['AI','Anguilla'],['AG','Antigua and Barbuda'],['AR','Argentina'],['AM','Armenia'],['AW','Aruba'],
+['AU','Australia'],['AT','Austria'],['AZ','Azerbaijan'],['BS','Bahamas'],['BH','Bahrain'],
+['BD','Bangladesh'],['BB','Barbados'],['BY','Belarus'],['BZ','Belize'],['BJ','Benin'],
+['BM','Bermuda'],['BT','Bhutan'],['BO','Bolivia'],['BA','Bosnia and Herzegovina'],['BW','Botswana'],
+['BR','Brazil'],['BN','Brunei'],['BG','Bulgaria'],['BF','Burkina Faso'],['BI','Burundi'],
+['KH','Cambodia'],['CM','Cameroon'],['CV','Cape Verde'],['KY','Cayman Islands'],['CF','Central African Republic'],
+['TD','Chad'],['CL','Chile'],['CN','China'],['CO','Colombia'],['KM','Comoros'],
+['CD','Congo (DRC)'],['CG','Congo (Republic)'],['CR','Costa Rica'],['HR','Croatia'],['CU','Cuba'],
+['CW','Curaçao'],['CY','Cyprus'],['CZ','Czechia'],['DK','Denmark'],['DJ','Djibouti'],
+['DM','Dominica'],['DO','Dominican Republic'],['EC','Ecuador'],['SV','El Salvador'],['GQ','Equatorial Guinea'],
+['ER','Eritrea'],['EE','Estonia'],['SZ','Eswatini'],['ET','Ethiopia'],['FJ','Fiji'],
+['FI','Finland'],['GF','French Guiana'],['PF','French Polynesia'],['GA','Gabon'],['GM','Gambia'],
+['GE','Georgia'],['GH','Ghana'],['GI','Gibraltar'],['GR','Greece'],['GL','Greenland'],
+['GD','Grenada'],['GP','Guadeloupe'],['GU','Guam'],['GT','Guatemala'],['GG','Guernsey'],
+['GN','Guinea'],['GW','Guinea-Bissau'],['GY','Guyana'],['HT','Haiti'],['HN','Honduras'],
+['HK','Hong Kong'],['HU','Hungary'],['IS','Iceland'],['IN','India'],['ID','Indonesia'],
+['IQ','Iraq'],['IE','Ireland'],['IM','Isle of Man'],['IL','Israel'],['JM','Jamaica'],
+['JP','Japan'],['JE','Jersey'],['KZ','Kazakhstan'],['KE','Kenya'],['KI','Kiribati'],
+['XK','Kosovo'],['KG','Kyrgyzstan'],['LA','Laos'],['LV','Latvia'],['LB','Lebanon'],
+['LS','Lesotho'],['LR','Liberia'],['LY','Libya'],['LI','Liechtenstein'],['LT','Lithuania'],
+['LU','Luxembourg'],['MO','Macau'],['MG','Madagascar'],['MW','Malawi'],['MY','Malaysia'],
+['MV','Maldives'],['ML','Mali'],['MT','Malta'],['MQ','Martinique'],['MR','Mauritania'],
+['MU','Mauritius'],['YT','Mayotte'],['MX','Mexico'],['FM','Micronesia'],['MD','Moldova'],
+['MC','Monaco'],['MN','Mongolia'],['ME','Montenegro'],['MS','Montserrat'],['MZ','Mozambique'],
+['MM','Myanmar'],['NA','Namibia'],['NR','Nauru'],['NP','Nepal'],['NC','New Caledonia'],
+['NZ','New Zealand'],['NI','Nicaragua'],['NE','Niger'],['NG','Nigeria'],['MK','North Macedonia'],
+['NO','Norway'],['OM','Oman'],['PK','Pakistan'],['PW','Palau'],['PS','Palestine'],
+['PA','Panama'],['PG','Papua New Guinea'],['PY','Paraguay'],['PE','Peru'],['PH','Philippines'],
+['PT','Portugal'],['PR','Puerto Rico'],['RE','Réunion'],['RU','Russia'],['RW','Rwanda'],
+['KN','Saint Kitts and Nevis'],['LC','Saint Lucia'],['VC','Saint Vincent and the Grenadines'],['WS','Samoa'],['SM','San Marino'],
+['ST','São Tomé and Príncipe'],['SN','Senegal'],['RS','Serbia'],['SC','Seychelles'],['SL','Sierra Leone'],
+['SG','Singapore'],['SK','Slovakia'],['SI','Slovenia'],['SB','Solomon Islands'],['SO','Somalia'],
+['ZA','South Africa'],['KR','South Korea'],['SS','South Sudan'],['LK','Sri Lanka'],['SD','Sudan'],
+['SR','Suriname'],['SE','Sweden'],['CH','Switzerland'],['TW','Taiwan'],['TJ','Tajikistan'],
+['TZ','Tanzania'],['TH','Thailand'],['TL','Timor-Leste'],['TG','Togo'],['TO','Tonga'],
+['TT','Trinidad and Tobago'],['TR','Turkey'],['TM','Turkmenistan'],['TC','Turks and Caicos Islands'],['TV','Tuvalu'],
+['UG','Uganda'],['UA','Ukraine'],['UY','Uruguay'],['UZ','Uzbekistan'],['VU','Vanuatu'],
+['VA','Vatican City'],['VE','Venezuela'],['VN','Vietnam'],['YE','Yemen'],['ZM','Zambia'],
+['ZW','Zimbabwe']
+];
+
+const LEVELS=['🔥 100+ ADS','🔥 50-99 ADS','⭐ 20-49 ADS','📈 10-19 ADS','📊 5-9 ADS','• 2-4 ADS','• 1 AD'];
+const LEVEL_LABEL={'🔥 100+ ADS':'100+ ads','🔥 50-99 ADS':'50–99 ads','⭐ 20-49 ADS':'20–49 ads',
+'📈 10-19 ADS':'10–19 ads','📊 5-9 ADS':'5–9 ads','• 2-4 ADS':'2–4 ads','• 1 AD':'single ad'};
+const LEVEL_COLORS=['#065F46','#059669','#10B981','#34D399','#6EE7B7','#A7F3D0','#94A3B8'];
+
+const VIEWS={
+  research:['Keyword Research','Pull live ads from the Meta Ad Library'],
+  results:['Results','Filter and rank what the last run collected'],
+  green:['Green Ocean','Find keywords nobody is advertising on'],
+  analyse:['Analyse','Product cards built from the ads a page runs'],
+  tracker:['Competitors','Watch how many ads rivals are running'],
+  media:['Download Creatives','Grab every video and image a page is running'],
+  history:['Past Runs','Reload previous runs and reports']
+};
+
+const NO_CTA=' no-cta';   // sentinel: ads with no call-to-action button
+let allData=[],filteredData=[],greenData=[],competitors=[];
+let sortKey='dupes',sortDir=-1,logSince=0,polling=null,lastJobId=null,tick=0,jobsList=[];
+
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML};
+const jsAttr=s=>JSON.stringify(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // safe to embed as a JS arg inside an onclick="..." attribute — JSON-encodes, then HTML-escapes
+  // the quotes JSON.stringify leaves bare (esc()+textContent does NOT escape ", so it was unsafe for text with quotes)
+const norm=s=>(s||'').toLowerCase().trim().replace(/\s+/g,' ');
+const svg=(id,cls='icon')=>`<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+
+function initCombo(id,opts,def){
+  const inp=$(id),menu=$(id+'_menu');
+  let items=opts,hi=-1,last=opts.find(o=>o[0]===def)||opts[0];
+  function render(){
+    menu.innerHTML=items.length?items.map((o,i)=>
+      `<div class="combo-opt${i===hi?' hi':''}" data-i="${i}">${esc(o[1])}<span class="combo-code">${o[0]}</span></div>`
+    ).join(''):'<div class="combo-empty">No matching country</div>';
+    menu.querySelectorAll('.combo-opt').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();pick(items[+el.dataset.i]);};
+    });
+  }
+  function pick(o){
+    last=o;inp.value=`${o[1]} (${o[0]})`;inp.dataset.code=o[0];close();
+  }
+  function open(){
+    const q=norm(inp.value.replace(/\s*\([A-Z]{2}\)\s*$/,''));
+    items=q?opts.filter(o=>norm(o[1]).includes(q)||o[0].toLowerCase()===q):opts;
+    hi=-1;render();menu.classList.add('open');
+  }
+  function close(){menu.classList.remove('open');hi=-1}
+  inp.addEventListener('focus',()=>{inp.select();open();});
+  inp.addEventListener('input',()=>{inp.dataset.code='';open();});
+  inp.addEventListener('keydown',e=>{
+    if(!menu.classList.contains('open')){if(e.key==='ArrowDown')open();return}
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,items.length-1);render();
+      menu.querySelector('.hi')?.scrollIntoView({block:'nearest'});}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);render();
+      menu.querySelector('.hi')?.scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){if(items.length){e.preventDefault();pick(items[hi>=0?hi:0]);}}
+    else if(e.key==='Escape'){pick(last);}
+  });
+  inp.addEventListener('blur',()=>{
+    // let a menu-item mousedown fire first, then settle on a real selection
+    setTimeout(()=>{if(!inp.dataset.code)pick(items[0]||last);},120);
+  });
+  document.addEventListener('click',e=>{if(e.target!==inp&&!menu.contains(e.target))close();});
+  pick(last);
+  return {get value(){return inp.dataset.code||last[0]},
+    set(code){
+      const o=opts.find(x=>x[0]===String(code||'').toUpperCase());
+      pick(o||last);
+    }};
+}
+function initMultiCombo(id,opts){
+  const inp=$(id),menu=$(id+'_menu'),chips=$(id+'_chips');
+  let items=opts,hi=-1,selected=[];   // [] = blank = ALL countries
+  function paintChips(){
+    chips.innerHTML=selected.map(code=>{
+      const o=opts.find(x=>x[0]===code);
+      const name=o?o[1]:code;
+      return `<span class="combo-chip">${esc(name)}<span class="combo-code">${code}</span>
+        <button type="button" data-code="${code}" title="Remove ${esc(name)}" aria-label="Remove ${esc(name)}">${svg('x')}</button></span>`;
+    }).join('');
+    chips.querySelectorAll('button').forEach(b=>{
+      b.onclick=e=>{e.stopPropagation();toggle(b.dataset.code);inp.focus();};
+    });
+    inp.placeholder=selected.length?'Add another…':'ALL — type to add a country…';
+  }
+  function render(){
+    menu.innerHTML=items.length?items.map((o,i)=>
+      `<div class="combo-opt${i===hi?' hi':''}${selected.includes(o[0])?' picked':''}" data-i="${i}">
+        <span class="combo-opt-label">${selected.includes(o[0])?svg('check'):''}${esc(o[1])}</span><span class="combo-code">${o[0]}</span></div>`
+    ).join(''):'<div class="combo-empty">No matching country</div>';
+    menu.querySelectorAll('.combo-opt').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();toggle(items[+el.dataset.i][0]);};
+    });
+  }
+  function toggle(code){
+    selected=selected.includes(code)?selected.filter(c=>c!==code):[...selected,code];
+    paintChips();inp.value='';open();
+  }
+  function open(){
+    const q=norm(inp.value);
+    items=q?opts.filter(o=>norm(o[1]).includes(q)||o[0].toLowerCase()===q):opts;
+    hi=-1;render();menu.classList.add('open');
+  }
+  function close(){menu.classList.remove('open');hi=-1}
+  inp.addEventListener('focus',open);
+  inp.addEventListener('input',open);
+  inp.addEventListener('keydown',e=>{
+    if(!menu.classList.contains('open')){if(e.key==='ArrowDown')open();return}
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,items.length-1);render();
+      menu.querySelector('.hi')?.scrollIntoView({block:'nearest'});}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);render();
+      menu.querySelector('.hi')?.scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){if(items.length){e.preventDefault();toggle(items[hi>=0?hi:0][0]);}}
+    else if(e.key==='Escape'){close();}
+    else if(e.key==='Backspace'&&!inp.value&&selected.length){toggle(selected[selected.length-1]);}
+  });
+  inp.addEventListener('blur',()=>{setTimeout(close,120)});
+  document.addEventListener('click',e=>{if(e.target!==inp&&!menu.contains(e.target)&&!chips.contains(e.target))close();});
+  paintChips();
+  return {get value(){return selected.slice()},
+    set(codes){selected=(codes||[]).map(c=>String(c).toUpperCase());paintChips();}};
+}
+const countryPick={
+  country:initMultiCombo('country',COUNTRIES),
+  gCountry:initCombo('gCountry',COUNTRIES,'MA'),
+  cCountry:initMultiCombo('cCountry',COUNTRIES),
+};
+$('fLevel').innerHTML='<option value="">All levels</option>'+
+  LEVELS.map(l=>`<option value="${esc(l)}">${esc(LEVEL_LABEL[l])}</option>`).join('');
+
+/* ============================================================= THEME ==== */
+function applyTheme(dark){
+  document.body.classList.toggle('dark',dark);
+  $('themeToggle').innerHTML=svg(dark?'sun':'moon');
+}
+function toggleTheme(){
+  const dark=!document.body.classList.contains('dark');
+  localStorage.setItem('theme',dark?'dark':'light');
+  applyTheme(dark);
+}
+applyTheme(localStorage.getItem('theme')!=='light');
+
+/* ============================================================= SHELL ==== */
+const SIDE_KEY='arbitra.sidebar';
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const on=sb.classList.toggle('collapsed');
+  localStorage.setItem(SIDE_KEY,on?'1':'0');
+  const btn=$('sideCollapse');
+  if(btn) btn.title=on?'Expand sidebar':'Collapse sidebar';
+}
+if(localStorage.getItem(SIDE_KEY)==='1') document.querySelector('.sidebar').classList.add('collapsed');
+
+let paletteHi=0, paletteItems=[];
+function openPalette(){
+  $('paletteInput').value=''; paletteHi=0;
+  $('paletteOverlay').classList.add('open');
+  document.body.classList.add('modal-open');
+  renderPalette();
+  setTimeout(()=>$('paletteInput').focus(),20);
+}
+function closePalette(){
+  $('paletteOverlay').classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+function renderPalette(){
+  const q=norm($('paletteInput').value);
+  paletteItems=Object.entries(VIEWS)
+    .filter(([k,v])=>!q||norm(v[0]).includes(q)||norm(v[1]).includes(q))
+    .map(([k,v])=>({view:k,title:v[0],sub:v[1]}));
+  paletteHi=Math.min(paletteHi,Math.max(paletteItems.length-1,0));
+  $('paletteList').innerHTML=paletteItems.length?paletteItems.map((it,i)=>
+    `<button class="palette-item${i===paletteHi?' hi':''}"
+      onmouseenter="paletteHi=${i};document.querySelectorAll('.palette-item').forEach((b,j)=>b.classList.toggle('hi',j===${i}))"
+      onclick="paletteOpen('${it.view}')">${svg('search')}
+      <span>${esc(it.title)}</span><span class="p-sub">${esc(it.sub)}</span></button>`).join('')
+    :'<div class="palette-empty">No pages match that search.</div>';
+}
+function paletteOpen(view){closePalette();go(view);}
+function paletteKey(e){
+  if(e.key==='ArrowDown'){e.preventDefault();paletteHi=Math.min(paletteHi+1,paletteItems.length-1);renderPalette();}
+  else if(e.key==='ArrowUp'){e.preventDefault();paletteHi=Math.max(paletteHi-1,0);renderPalette();}
+  else if(e.key==='Enter'){e.preventDefault();const it=paletteItems[paletteHi];if(it)paletteOpen(it.view);}
+  else if(e.key==='Escape'){e.preventDefault();closePalette();}
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();}
+});
+
+/* =============================================================== NAV ==== */
+document.querySelectorAll('.nav-item').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function go(view){
+  if(!VIEWS[view]) view='research';
+  document.querySelectorAll('.nav-item').forEach(b=>{
+    const on=b.dataset.view===view;
+    b.setAttribute('aria-current',on?'page':'false');
+    if(!on) b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+  $('viewTitle').textContent=VIEWS[view][0];
+  $('crumbView').textContent=VIEWS[view][0];
+  $('viewSub').textContent=VIEWS[view][1];
+  if(location.hash.slice(1)!==view) history.replaceState(null,'','#'+view);
+  if(view==='history') loadJobs();
+  if(view==='tracker') loadCompetitors();
+  if(view==='analyse') renderAnalyse();
+  if(view==='media') loadMediaJobs();
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ============================================================= TOAST ==== */
+function toast(msg,kind='info'){
+  const el=document.createElement('div');
+  el.className='toast '+(kind==='error'?'err':kind==='ok'?'ok':'');
+  el.innerHTML=svg(kind==='error'?'alert':kind==='ok'?'check':'info')+`<p>${esc(msg)}</p>`;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(16px)';
+    el.style.transition='all .25s';setTimeout(()=>el.remove(),260)},kind==='error'?6000:3600);
+}
+
+/* =============================================================== API ==== */
+async function api(path,body){
+  const opt=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+  const r=await fetch(path,opt);
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error||('HTTP '+r.status));
+  return data;
+}
+function setOnline(ok){
+  $('offlineBanner').classList.toggle('show',!ok);
+  $('connDot').classList.toggle('off',!ok);
+  $('connText').textContent=ok?'Backend connected':'Backend offline';
+}
+
+/* ============================================================== RUNS ==== */
+async function startRun(){
+  const keywords=$('keywords').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!keywords.length) return toast('Add at least one keyword (one per line).','error');
+  try{
+    $('console').innerHTML='';logSince=0;lastJobId=null;
+    await api('/api/run',{keywords,country:countryPick.country.value,
+      max_ads:parseInt($('maxAds').value)||300,min_dupes:parseInt($('minDupes').value)||1,
+      delay:parseFloat($('delay').value)||1.5,include_inactive:$('inactive').checked,
+      date_from:$('rFrom').value,date_to:$('rTo').value,date_strict:$('dateStrict').checked});
+    $('excelLink').style.display='none';
+    showSkeleton();
+    toast(`Research started — ${keywords.length} keyword${keywords.length>1?'s':''}`,'ok');
+    startPolling();
+  }catch(e){toast('Could not start: '+e.message,'error')}
+}
+
+async function startGreen(){
+  const keywords=$('gKeywords').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!keywords.length) return toast('Paste keywords first, or load the illness list.','error');
+  const mins=Math.max(1,Math.round(keywords.length*((parseFloat($('gDelay').value)||1.5)+1.2)/60));
+  if(keywords.length>60&&!confirm(`${keywords.length} keywords ≈ ${mins} min. Start the scan?`)) return;
+  try{
+    $('gConsole').innerHTML='';logSince=0;lastJobId=null;greenData=[];renderGreen();
+    await api('/api/green',{keywords,country:countryPick.gCountry.value,
+      probe:parseInt($('gProbe').value)||30,delay:parseFloat($('gDelay').value)||1.5});
+    $('gExcelLink').style.display='none';
+    toast(`Scanning ${keywords.length} keywords…`,'ok');
+    startPolling();
+  }catch(e){toast('Could not start: '+e.message,'error')}
+}
+
+async function loadIllness(){
+  try{
+    const kws=await api('/api/keywords/illness');
+    if(!kws.length) return toast('No keyword list found in arbitrage.py','error');
+    $('gKeywords').value=kws.join('\n');updateEta();
+    toast(`${kws.length} keywords loaded from arbitrage.py`,'ok');
+  }catch(e){toast(e.message,'error')}
+}
+
+function updateWindowHint(){
+  const a=$('rFrom').value,b=$('rTo').value,strict=$('dateStrict').checked;
+  const box=$('windowHint');
+  if(!a&&!b){box.style.display='none';return}
+  const today=new Date().toISOString().slice(0,10);
+  let msg=`Facebook will only return ads that were running between <b>${a||'the beginning'}</b>
+    and <b>${b||'today'}</b> — far less to download. `;
+  msg+=strict
+    ? 'Ads that were running then but launched <b>earlier</b> are dropped, so you get exactly what launched inside the window — a narrow window means more scanning, so give it time.'
+    : 'Everything running in that window is kept, including ads launched before it.';
+  if(b&&b<today&&!$('inactive').checked)
+    msg+=' <b>This window is in the past</b> — tick “Include inactive ads” or you only get the ones still live today.';
+  $('windowHintText').innerHTML=msg;
+  box.style.display='flex';
+}
+$('inactive').addEventListener('change',updateWindowHint);
+
+function updateEta(){
+  const n=$('gKeywords').value.split('\n').filter(s=>s.trim()).length;
+  const mins=Math.max(1,Math.round(n*((parseFloat($('gDelay').value)||1.5)+1.2)/60));
+  $('gEta').textContent=n?`${n} keywords ≈ ${mins} min`:'Paste keywords to see an estimate';
+}
+$('gKeywords').addEventListener('input',updateEta);
+$('gDelay').addEventListener('input',updateEta);
+
+async function stopRun(){try{await api('/api/stop',{});toast('Stopping after the current step…')}catch(e){}}
+function startPolling(){if(!polling) polling=setInterval(poll,1200);poll()}
+
+async function poll(){
+  let s;
+  try{s=await api('/api/state?since='+logSince);setOnline(true)}
+  catch(e){setOnline(false);return}
+  if(!s.job) return;
+  const j=s.job;
+  if(j.id!==lastJobId){lastJobId=j.id;logSince=0}
+  logSince=s.log_count;
+
+  appendLogs(j.kind==='tracker'?'tConsole':j.kind==='green'?'gConsole':j.kind==='media'?'mConsole':'console',s.logs||[]);
+  const running=j.status==='running';
+  const pct=j.total?Math.min(100,Math.round((j.done/j.total)*100)):(running?8:100);
+
+  ['runBtn','gRunBtn','updAllBtn','mRunBtn','lRunBtn'].forEach(id=>$(id).disabled=s.busy);
+  ['stopBtn','stopBtn2','gStopBtn','mStopBtn','lStopBtn'].forEach(id=>$(id).disabled=!s.busy);
+
+  const pill=$('runPill');
+  pill.className='chip chip-dot '+(running?'chip-blue':j.status==='done'?'chip-ok':
+    j.status==='error'?'chip-danger':j.status==='stopped'?'chip-accent':'chip-mute');
+  pill.textContent=running?'running':j.status;
+  $('runBox').classList.toggle('is-running',running);
+  $('runBar').style.width=pct+'%';
+
+  const kindName={research:'Research',green:'Green ocean',tracker:'Tracker',media:'Creative download'}[j.kind]||'Job';
+  $('runWhat').innerHTML=running
+    ? `<b>${esc(kindName)}</b> · ${esc(j.current||'starting…')} ${j.total?`· ${j.done}/${j.total}`:''}`
+    : `<b>${esc(kindName)}</b> · ${esc(j.status)} ${j.stats&&j.stats.total?`· ${j.stats.total} rows`:''}`;
+
+  if(j.kind==='tracker'){
+    if(!running){loadCompetitors();stopPolling(s)}
+    return;
+  }
+  if(j.kind==='green'){
+    if(running&&(++tick%2===0)) loadGreenRows('current');
+    if(!running){
+      loadGreenRows('current');
+      if(j.excel) linkExcel('gExcelLink',j.excel);
+      stopPolling(s);
+    }
+    return;
+  }
+  if(j.kind==='media'){
+    if(!running){loadMediaJobs();stopPolling(s)}
+    return;
+  }
+  if(j.stats) setStats(j.stats);
+  if(running&&(++tick%3===0)) loadRows('current',true);
+  if(!running){
+    loadRows('current',true);
+    if(j.excel) linkExcel('excelLink',j.excel);
+    stopPolling(s);
+  }
+}
+function stopPolling(s){if(!s.busy&&polling){clearInterval(polling);polling=null}}
+function linkExcel(id,file){const a=$(id);a.href='/reports/'+encodeURIComponent(file);a.style.display='inline-flex'}
+
+function appendLogs(id,logs){
+  if(!logs||!logs.length) return;
+  const box=$(id);
+  const empty=box.querySelector('.console-empty'); if(empty) empty.remove();
+  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<70;
+  logs.forEach(l=>{
+    const d=document.createElement('div');
+    d.className='ln lv-'+(l.level||'info');
+    d.setAttribute('dir','auto');
+    d.innerHTML=`<span class="ts">${esc(l.t)}</span><span>${esc(l.msg)}</span>`;
+    box.appendChild(d);
+  });
+  while(box.childNodes.length>900) box.removeChild(box.firstChild);
+  if(atBottom) box.scrollTop=box.scrollHeight;
+}
+
+/* ============================================================ RESULTS === */
+function showSkeleton(){
+  $('tbody').innerHTML=Array.from({length:6},()=>`<tr>
+    <td><div class="sk" style="width:20px"></div></td>
+    <td><div class="sk" style="width:70%"></div></td>
+    <td><div class="sk" style="width:80%"></div></td>
+    <td><div class="sk" style="width:95%"></div><div class="sk" style="width:60%;margin-top:6px"></div></td>
+    <td><div class="sk" style="width:60px"></div></td>
+    <td><div class="sk" style="width:44px"></div></td>
+    <td><div class="sk" style="width:70px"></div></td></tr>`).join('');
+}
+
+async function loadRows(jobId,silent){
+  try{
+    const rows=await api('/api/rows?id='+encodeURIComponent(jobId||'current'));
+    allData=rows.map((r,i)=>Object.assign({rank:i},r));
+    $('resultSource').textContent=(!jobId||jobId==='current')?'Live from the last run':'Run '+jobId;
+    refreshResults();
+  }catch(e){if(!silent) toast('Could not load results: '+e.message,'error')}
+}
+
+function setStats(st){
+  $('kAds').textContent=st.total||0; $('kWin').textContent=st.winners||0;
+  $('kPages').textContent=st.pages||0; $('kMax').textContent=st.max||0;
+  $('navResults').textContent=st.total?st.total:'';
+  const pct=n=>st.total?Math.round(n/st.total*100)+'%':'—';
+  $('kAdsNote').textContent=st.keywords?`across ${st.keywords} keyword${st.keywords>1?'s':''}`:'no run yet';
+  $('kWinNote').textContent=st.total?`${pct(st.winners)} of collected`:'—';
+  $('kPagesNote').textContent=st.total?`${st.total} ads total`:'unique pages';
+  $('kMaxNote').textContent=st.max?'on the top ad':'—';
+}
+
+function refreshResults(){
+  const kws=[...new Set(allData.map(a=>a.keyword).filter(Boolean))].sort();
+  setStats({total:allData.length,winners:allData.filter(a=>a.dupes>=10).length,
+    pages:new Set(allData.map(a=>norm(a.page_name))).size,
+    max:allData.length?Math.max.apply(null,allData.map(a=>a.dupes)):0,
+    keywords:kws.length});
+  const sel=$('fKeyword'),cur=sel.value;
+  sel.innerHTML='<option value="">All keywords</option>'+kws.map(k=>`<option>${esc(k)}</option>`).join('');
+  sel.value=cur;
+
+  // CTA buttons present in this run, most common first, with their counts.
+  // Facebook mixes casing ("Shop now" / "Shop Now") so group case-insensitively,
+  // otherwise picking one variant silently hides the other half of the ads.
+  const tally=new Map();
+  let noBtn=0;
+  allData.forEach(a=>{
+    const raw=(a.cta||'').trim();
+    if(!raw){noBtn++;return}
+    const key=raw.toLowerCase();
+    const hit=tally.get(key)||{label:raw,count:0,spellings:new Map()};
+    hit.count++;
+    hit.spellings.set(raw,(hit.spellings.get(raw)||0)+1);
+    tally.set(key,hit);
+  });
+  // show the spelling Facebook used most for that button
+  tally.forEach(h=>{h.label=[...h.spellings.entries()].sort((a,b)=>b[1]-a[1])[0][0]});
+  const ctas=[...tally.entries()].sort((x,y)=>y[1].count-x[1].count||x[0].localeCompare(y[0]));
+  const cSel=$('fCta'),cCur=cSel.value;
+  cSel.innerHTML='<option value="">All buttons</option>'
+    +ctas.map(([key,h])=>`<option value="${esc(key)}">${esc(h.label)} (${h.count})</option>`).join('')
+    +(noBtn?`<option value="${NO_CTA}">No button (${noBtn})</option>`:'');
+  cSel.value=cCur;
+  $('tCount').textContent=allData.length;
+  renderKeywordBars();renderLevelDonut();
+  computeSpotlight();renderSpotlight();
+  applyFilters();
+}
+
+/* --------------------------------------------------------- results charts */
+function renderKeywordBars(){
+  const box=$('keywordBars');
+  if(!allData.length){
+    box.innerHTML=`<p class="soft" style="font-size:13px">No ads collected yet — run a keyword research first.</p>`;
+    return;
+  }
+  const counts=new Map();
+  allData.forEach(a=>{const k=a.keyword||'—';counts.set(k,(counts.get(k)||0)+1)});
+  const top=[...counts.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8);
+  const max=top[0][1];
+  box.innerHTML=`<div class="bars">${top.map(([kw,n])=>`
+    <div class="bar-row">
+      <span class="lbl" dir="auto" title="${esc(kw)}">${esc(kw)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4,Math.round(n/max*100))}%"></div></div>
+      <span class="cnt num">${n}</span>
+    </div>`).join('')}</div>`;
+}
+
+function renderLevelDonut(){
+  const box=$('levelDonut');
+  const total=allData.length;
+  if(!total){
+    box.innerHTML=`<p class="soft" style="font-size:13px">Nothing to break down yet.</p>`;
+    return;
+  }
+  const counts=LEVELS.map((l,i)=>({level:l,label:LEVEL_LABEL[l],color:LEVEL_COLORS[i],
+    count:allData.filter(a=>a.level===l).length})).filter(c=>c.count>0);
+  const size=160,stroke=20,r=(size-stroke)/2,C=2*Math.PI*r;
+  let offset=0;
+  const segs=counts.map(c=>{
+    const dash=(c.count/total)*C;
+    const seg=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${c.color}"
+      stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${(C-dash).toFixed(2)}"
+      stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})">
+      <title>${esc(c.label)}: ${c.count} (${Math.round(c.count/total*100)}%)</title></circle>`;
+    offset+=dash;
+    return seg;
+  }).join('');
+  const legend=counts.map(c=>`<div class="row">
+    <span class="name"><span class="sw" style="background:${c.color}"></span><b>${esc(c.label)}</b></span>
+    <span class="cnt num">${c.count}</span>
+    <span class="pct num">${Math.round(c.count/total*100)}%</span>
+  </div>`).join('');
+  box.innerHTML=`<div class="donut-wrap">
+    <div class="donut-figure">
+      <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--muted)" stroke-width="${stroke}"/>
+        ${segs}
+      </svg>
+      <div class="donut-center"><b>${total}</b><span>ads</span></div>
+    </div>
+    <div class="donut-legend">${legend}</div>
+  </div>`;
+}
+
+/* --------------------------------------------------------- spotlight ----- */
+let spotlightData=[],spotlightIndex=0,spotlightTimer=null;
+const SPOTLIGHT_DELAY=6000;
+
+function computeSpotlight(){
+  spotlightData=[...allData].sort((a,b)=>b.dupes-a.dupes).slice(0,6);
+  spotlightIndex=0;
+}
+
+function spotlightGoto(i){
+  spotlightIndex=(i+spotlightData.length)%spotlightData.length;
+  renderSpotlight();
+}
+function spotlightPrev(){spotlightGoto(spotlightIndex-1)}
+function spotlightNext(){spotlightGoto(spotlightIndex+1)}
+
+function armSpotlightTimer(){
+  clearTimeout(spotlightTimer);
+  if(spotlightData.length>1) spotlightTimer=setTimeout(spotlightNext,SPOTLIGHT_DELAY);
+}
+
+function renderSpotlight(){
+  const box=$('spotlight');
+  if(!spotlightData.length){
+    box.innerHTML=`<p class="soft" style="font-size:13px">Run a keyword research to spotlight your top ads here.</p>`;
+    return;
+  }
+  const a=spotlightData[spotlightIndex],i=spotlightIndex,n=spotlightData.length;
+  const text=(a.ad_text||'').substring(0,220);
+  box.innerHTML=`<div class="spotlight">
+    <div class="spot-card">
+      <div class="spot-top">
+        <div>
+          <div class="spot-rank">#${i+1} of ${n} top ads</div>
+          <div class="spot-adv" dir="auto">${esc(a.page_name||'—')}</div>
+          <div class="spot-meta" dir="auto">${esc(a.keyword||'')}${a.started?' · launched '+esc(a.started):''}</div>
+        </div>
+        ${dupeChip(a.dupes)}
+      </div>
+      <p class="spot-text" dir="auto">${esc(text)}${(a.ad_text||'').length>220?'…':''}</p>
+      <div class="spot-chips">
+        ${a.level?`<span class="chip chip-accent">${esc(LEVEL_LABEL[a.level]||a.level)}</span>`:''}
+        ${a.media?`<span class="chip chip-mute">${esc(a.media)}</span>`:''}
+        ${a.cta?`<span class="chip chip-mute">${esc(a.cta)}</span>`:''}
+      </div>
+      <div class="spot-actions">${adLinks(a)}</div>
+    </div>
+    <div class="carousel-nav">
+      <button class="carousel-arrow" onclick="spotlightPrev()" ${n<2?'disabled':''}
+        aria-label="Previous ad"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+      <div class="carousel-dots">
+        ${spotlightData.map((_,d)=>`<button class="carousel-dot${d===i?' active':''}"
+          onclick="spotlightGoto(${d})" aria-label="Go to ad ${d+1}">${d===i?'<i></i>':''}</button>`).join('')}
+      </div>
+      <button class="carousel-arrow" onclick="spotlightNext()" ${n<2?'disabled':''}
+        aria-label="Next ad"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+    </div>
+  </div>`;
+  armSpotlightTimer();
+}
+
+function isoLocal(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function applyQuickRange(){
+  const days=parseInt($('fQuick').value);
+  if(!days){applyFilters();return}
+  // inclusive window: "5 days" keeps anything launched from 4 days ago through today (5 calendar days total)
+  const to=new Date();to.setHours(0,0,0,0);
+  const from=new Date(to);from.setDate(from.getDate()-(days-1));
+  $('fFrom').value=isoLocal(from);
+  $('fTo').value=isoLocal(to);
+  applyFilters();
+}
+
+function applyFilters(){
+  const lvl=$('fLevel').value,kw=$('fKeyword').value,cta=$('fCta').value;
+  const min=parseInt($('fMin').value)||0,max=parseInt($('fMax').value)||999999;
+  // total-ads range is loaded async per page, so leave both ends open (null) unless the user typed one in
+  const minTA=$('fMinTA').value?parseInt($('fMinTA').value)||0:null;
+  const maxTA=$('fMaxTA').value?parseInt($('fMaxTA').value)||999999:null;
+  const q=$('fSearch').value.toLowerCase();
+  // launch-date range: either end may be left empty for an open-ended range
+  let from=$('fFrom').value?new Date($('fFrom').value+'T00:00:00'):null;
+  let to=$('fTo').value?new Date($('fTo').value+'T23:59:59'):null;
+  if(from&&to&&from>to){const s=from;from=to;to=s}   // tolerate a reversed range
+
+  let temp=allData.filter(a=>{
+    if(lvl&&a.level!==lvl) return false;
+    if(kw&&a.keyword!==kw) return false;
+    if(cta){
+      const own=(a.cta||'').trim().toLowerCase();   // fCta values are lowercased keys
+      if(cta===NO_CTA ? own!=='' : own!==cta) return false;
+    }
+    if(a.dupes<min||a.dupes>max) return false;
+    if(minTA!=null||maxTA!=null){
+      const ta=parseTotalAds(a.total_ads);
+      if(ta<0) return false;   // still loading / unknown — can't confirm it's in range
+      if(minTA!=null&&ta<minTA) return false;
+      if(maxTA!=null&&ta>maxTA) return false;
+    }
+    if($('fVideo').checked&&a.media!=='video') return false;
+    if(q&&!(a.ad_text||'').toLowerCase().includes(q)&&!(a.page_name||'').toLowerCase().includes(q)) return false;
+    if(from||to){
+      const d=a.started?new Date(a.started+'T12:00:00'):null;
+      if(!d||isNaN(d)) return false;
+      if(from&&d<from) return false;
+      if(to&&d>to) return false;
+    }
+    return true;
+  });
+  if($('fUnique').checked){
+    const g=new Map();
+    temp.forEach(a=>{const k=norm(a.page_name);if(!g.has(k)||g.get(k).dupes<a.dupes) g.set(k,a)});
+    temp=[...g.values()];
+  }
+  filteredData=temp;sortData();
+  $('fCount').textContent=filteredData.length;
+  const on=[];
+  if(q) on.push(`“${q}”`); if(kw) on.push(kw); if(lvl) on.push(LEVEL_LABEL[lvl]||lvl);
+  if(cta){
+    const opt=$('fCta').selectedOptions[0];
+    const label=opt?opt.textContent.replace(/\s*\(\d+\)$/,''):cta;
+    on.push(cta===NO_CTA?'no CTA button':`CTA “${label}”`);
+  }
+  if(minTA!=null||maxTA!=null) on.push(`total ads ${minTA??0}–${maxTA??'∞'}`);
+  // echo the raw inputs — toISOString() would shift them by the timezone offset
+  if(from||to) on.push(`launched ${$('fFrom').value||'…'} → ${$('fTo').value||'…'}`);
+  if($('fUnique').checked) on.push('unique advertisers'); if($('fVideo').checked) on.push('video');
+  $('filterEcho').textContent=on.length?'· '+on.join(' · '):'';
+  renderResults();
+}
+
+function resetFilters(){
+  ['fLevel','fKeyword','fCta','fMin','fMax','fMinTA','fMaxTA','fSearch','fFrom','fTo','fQuick'].forEach(id=>$(id).value='');
+  $('fUnique').checked=false;$('fVideo').checked=false;applyFilters();
+}
+
+function sortBy(key){
+  if(sortKey===key) sortDir*=-1; else {sortKey=key;sortDir=-1}
+  document.querySelectorAll('th[data-k]').forEach(th=>{
+    const on=th.dataset.k===key;
+    th.classList.toggle('sorted',on);
+    if(on) th.querySelector('.sort').textContent=sortDir===1?'▴':'▾';
+  });
+  sortData();renderResults();
+}
+// "150+" (capped) or unloaded ("…"/undefined) -> -1 so unresolved rows sink to the bottom
+const parseTotalAds=v=>{const n=parseInt(v,10);return isNaN(n)?-1:n};
+
+function sortData(){
+  filteredData.sort((a,b)=>{
+    let x=a[sortKey],y=b[sortKey];
+    if(sortKey==='started'){x=Date.parse(x)||0;y=Date.parse(y)||0}
+    else if(sortKey==='total_ads'){x=parseTotalAds(x);y=parseTotalAds(y)}
+    if(typeof x==='string') x=x.toLowerCase();
+    if(typeof y==='string') y=y.toLowerCase();
+    return (x<y?-1:x>y?1:0)*sortDir;
+  });
+}
+
+function dupeChip(n){
+  const cls=n>=50?'chip-strong':n>=10?'chip-blue':n>=2?'chip-mute':'chip-mute';
+  return `<span class="chip ${cls} num">${n}</span>`;
+}
+
+function adLinks(a){
+  return [
+    a.library_id?`<a class="btn btn-ghost btn-sm btn-icon" target="_blank" rel="noopener"
+      title="Open this ad in the Ad Library" aria-label="Open this ad in the Ad Library"
+      href="https://www.facebook.com/ads/library/?id=${esc(a.library_id)}">${svg('layers')}</a>`:'',
+    a.link?`<a class="btn btn-ghost btn-sm btn-icon" target="_blank" rel="noopener"
+      title="Open the landing page" aria-label="Open the landing page"
+      href="${esc(a.link)}">${svg('link')}</a>`:'',
+    a.page_id?`<a class="btn btn-ghost btn-sm btn-icon" target="_blank" rel="noopener"
+      title="All ads of this advertiser" aria-label="All ads of this advertiser"
+      href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${esc(a.country||'ALL')}&view_all_page_id=${esc(a.page_id)}&search_type=page">${svg('user')}</a>`:'',
+    a.page_id?`<button type="button" class="btn btn-ghost btn-sm btn-icon"
+      title="Add this advertiser to Competitors" aria-label="Add this advertiser to Competitors"
+      onclick="trackFromResult(${jsAttr(a.page_id)},${jsAttr(a.page_name||'')},${jsAttr(a.country||'')})">${svg('target')}</button>`:'',
+    a.page_id?`<button type="button" class="btn btn-ghost btn-sm btn-icon"
+      title="Analyse this advertiser" aria-label="Analyse this advertiser"
+      onclick="analyseAdd(${jsAttr(a.page_id)},${jsAttr(a.page_name||'')},${jsAttr(a.country||'')})">${svg('chart')}</button>`:'',
+    videoButton(a),
+    a.ad_text?`<button type="button" class="btn btn-ghost btn-sm btn-icon"
+      title="Copy ad copy" aria-label="Copy ad copy"
+      onclick="copyAdCopy(${jsAttr(a.ad_text)})">${svg('copy')}</button>`:''
+  ].join('');
+}
+function videoButton(a){
+  if(a.video_url)   // saved directly on this row — link straight to the download proxy
+    return `<a class="btn btn-ghost btn-sm btn-icon" download
+      title="Download this video" aria-label="Download this video"
+      href="/api/download?url=${encodeURIComponent(a.video_url)}&name=${encodeURIComponent(downloadName(a))}">${svg('download')}</a>`;
+  if(a.media==='video' && a.library_id)   // older run, saved before we captured video_url — resolve on click
+    return `<button type="button" class="btn btn-ghost btn-sm btn-icon"
+      title="Download this video" aria-label="Download this video"
+      onclick="downloadOldVideo(${jsAttr(a.library_id)},${jsAttr(a.page_id||'')},${jsAttr(a.country||'')},${jsAttr(downloadName(a))},this)">${svg('download')}</button>`;
+  return '';
+}
+function downloadName(a){
+  const base=`${a.page_name||'ad'}_${a.library_id||a.id||''}`.trim();
+  return base.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80)||'ad-video';
+}
+async function copyAdCopy(text){
+  try{
+    await navigator.clipboard.writeText(text||'');
+    toast('Ad copy copied to clipboard','ok');
+  }catch(e){
+    toast('Could not copy — clipboard access blocked by the browser','error');
+  }
+}
+async function downloadOldVideo(libraryId,pageId,country,name,btn){
+  const orig=btn.innerHTML;
+  btn.disabled=true;btn.innerHTML=svg('clock');
+  try{
+    const r=await api(`/api/ad-video?library_id=${encodeURIComponent(libraryId)}`+
+      `&page_id=${encodeURIComponent(pageId)}&country=${encodeURIComponent(country||'ALL')}`);
+    if(!r.video_url) return toast('No downloadable video found — the ad may have been taken down','error');
+    const link=document.createElement('a');
+    link.href=`/api/download?url=${encodeURIComponent(r.video_url)}&name=${encodeURIComponent(name)}`;
+    link.download='';document.body.appendChild(link);link.click();link.remove();
+  }catch(e){
+    toast('Could not fetch this video: '+e.message,'error');
+  }finally{
+    btn.disabled=false;btn.innerHTML=orig;
+  }
+}
+
+function renderResults(){
+  const tb=$('tbody');
+  if(!allData.length){
+    tb.innerHTML=`<tr><td colspan="8"><div class="empty">
+      <div class="ring">${svg('search')}</div>
+      <h3>No ads yet</h3>
+      <p>Run a keyword research, or reload a previous run from Past Runs.</p>
+      <button class="btn btn-primary" onclick="go('research')">${svg('play')} Go to research</button>
+    </div></td></tr>`;return;
+  }
+  if(!filteredData.length){
+    tb.innerHTML=`<tr><td colspan="8"><div class="empty">
+      <div class="ring">${svg('filter')}</div>
+      <h3>No ads match these filters</h3>
+      <p>Loosen the duplicate range, clear the search, or reset everything.</p>
+      <button class="btn btn-ghost" onclick="resetFilters()">${svg('x')} Clear filters</button>
+    </div></td></tr>`;return;
+  }
+  tb.innerHTML=filteredData.map((a,i)=>{
+    const rank=i<3?`<span class="rank top">${i+1}</span>`:`<span class="rank">${i+1}</span>`;
+    const text=(a.ad_text||'').substring(0,180);
+    const links=adLinks(a);
+    return `<tr class="result-row" style="cursor:pointer"
+        title="Click to track ${esc(a.page_name||'this advertiser')} in Competitors"
+        onclick="trackFromResult(${jsAttr(a.page_id||'')},${jsAttr(a.page_name||'')},${jsAttr(a.country||'')})">
+      <td>${rank}</td>
+      <td dir="auto">${esc((a.keyword||'').substring(0,26))}</td>
+      <td><div class="primary-text" dir="auto">${esc((a.page_name||'—').substring(0,40))}</div>
+          <div class="sub">${esc(a.media||'')}${a.active===false?' · inactive':''}${a.cta?' · '+esc(a.cta):''}</div></td>
+      <td class="cell-text" dir="auto">${esc(text)}${(a.ad_text||'').length>180?'…':''}</td>
+      <td class="num" style="font-size:12.5px">${esc(a.started||'—')}</td>
+      <td class="num tads" style="font-size:12.5px" data-pid="${esc(a.page_id||'')}" data-c="${esc(a.country||'')}"
+          title="Total active ads this page is running in ${esc(a.country||'this country')} right now">${totalAdsCell(a)}</td>
+      <td>${dupeChip(a.dupes)}</td>
+      <td onclick="event.stopPropagation()"><div class="link-row">${links||'—'}</div></td></tr>`;
+  }).join('');
+  queuePageAdsForVisible();
+}
+async function trackFromResult(pageId,pageName,country){
+  if(!pageId) return toast('This ad has no advertiser page id to track.','error');
+  // Each row carries the country its research run searched ('MA', 'MA,US' or
+  // 'ALL'), so the competitor is tracked in exactly that same market.
+  const codes=(country||'').split(',').map(c=>c.trim().toUpperCase())
+    .filter(c=>c==='ALL'||/^[A-Z]{2}$/.test(c));
+  const target=codes.length?codes:['MA'];
+  try{
+    await api('/api/competitors/add',{input:pageId,name:pageName,country:target});
+    // Mirror the new competitor into the tracker form and never let the ad cap
+    // sit below 1000 — a research winner runs far more ads than the default 500.
+    $('cInput').value=pageId;$('cName').value=pageName;
+    countryPick.cCountry.set(target);
+    $('cMax').value=Math.max(1000,parseInt($('cMax').value)||0);
+    await loadCompetitors();
+    go('tracker');
+    toast(`Tracking "${pageName||pageId}" (${target.join(', ')}, max ${$('cMax').value} ads) — press Update to record a baseline.`,'ok');
+  }catch(e){toast(e.message,'error')}
+}
+
+/* ------------------------------------------------ send results -> competitors */
+async function sendResultsToCompetitors(btn){
+  if(!allData.length) return toast('No results loaded — run or load a research first.','error');
+  // One tracker per advertiser (dedup by page id, else by normalised name) so
+  // the Competitors section never ends up with duplicate entries for one page.
+  const seen=new Set(),pages=[];
+  allData.forEach(a=>{
+    const pid=String(a.page_id||'').trim();
+    const key=pid||norm(a.page_name);
+    if(!key||seen.has(key)) return;
+    seen.add(key);
+    pages.push({page_id:pid,name:a.page_name||'',country:a.country||''});
+  });
+  if(!pages.length) return toast('No advertisers found in the results.','error');
+  const n=pages.length;
+  if(!confirm(`Send ${n} advertiser${n>1?'s':''} to Competitors? Each is added once, so no duplicate trackers.`)) return;
+  const orig=btn.innerHTML;
+  btn.disabled=true;btn.innerHTML=svg('clock')+' Sending…';
+  let added=0,failed=0;
+  for(const p of pages){
+    try{
+      const codes=(p.country||'').split(',').map(c=>c.trim().toUpperCase())
+        .filter(c=>c==='ALL'||/^[A-Z]{2}$/.test(c));
+      const target=codes.length?codes:['MA'];
+      await api('/api/competitors/add',{input:p.page_id||p.name,name:p.name,country:target});
+      added++;
+    }catch(e){failed++}
+  }
+  btn.disabled=false;btn.innerHTML=orig;
+  await loadCompetitors();
+  if(failed) toast(`Sent ${added} of ${n} advertiser${n>1?'s':''} to Competitors (${failed} failed).`,'warn');
+  else toast(`Sent ${n} advertiser${n>1?'s':''} to Competitors — press Update all to record baselines.`,'ok');
+}
+
+/* ------------------------------------------------------------- analyse ---- */
+const ANALYSIS_KEY='analyseCards';
+let analyseCards=(()=>{
+  try{const v=JSON.parse(localStorage.getItem(ANALYSIS_KEY));return Array.isArray(v)?v:[]}
+  catch(e){return[]}
+})();
+
+function saveAnalyseCards(){
+  try{localStorage.setItem(ANALYSIS_KEY,JSON.stringify(analyseCards))}catch(e){}
+}
+
+/* Every number on an Analyse card comes from the ads this page has in the run
+   currently loaded — the same rows the button was pressed on. Ages ("old") are
+   counted from the launch date Facebook reports to TODAY, not to the day the
+   card was added, so they keep growing as days pass. */
+function daysSince(dateStr){
+  const t=Date.parse(dateStr||'');
+  if(!t) return null;
+  return Math.max(0,Math.floor((Date.now()-t)/86400000));
+}
+function todayISO(){return new Date().toISOString().slice(0,10)}
+
+function analyseSnapshot(pageId){
+  const ads=allData.filter(a=>String(a.page_id||'')===String(pageId));
+  const started=d=>Date.parse(d)||0;
+  const brief=a=>a?{
+    dupes:a.dupes||1,
+    started:a.started||'',
+    media:a.media||'',
+    library_id:a.library_id||'',
+    text:(a.ad_text||'').slice(0,220),
+  }:null;
+  const top=ads.slice().sort((a,b)=>(b.dupes||0)-(a.dupes||0))[0]||null;
+  const dated=ads.filter(a=>started(a.started))
+    .sort((a,b)=>started(a.started)-started(b.started));
+  const longest=dated[0]||null;
+  return {
+    page_id:pageId,
+    ads:ads.length,
+    images:ads.filter(a=>a.media==='image').length,
+    videos:ads.filter(a=>a.media==='video'||a.video_url).length,
+    top:brief(top),
+    longest:longest?{...brief(longest),days:daysSince(longest.started)}:null,
+    oldest:dated.slice(0,5).map(brief),   // oldest first, up to 5 creatives
+  };
+}
+
+function analyseAdd(pageId,pageName,country){
+  if(!pageId) return toast('This ad has no advertiser page id to analyse.','error');
+  const snap=analyseSnapshot(pageId);
+  if(!snap.ads) return toast('No ads from this page in the loaded results — run a research first.','error');
+  const source=allData.find(a=>String(a.page_id||'')===String(pageId))||{};
+  const card={...snap,name:pageName||source.page_name||pageId,
+    keyword:source.keyword||'',country:country||'',
+    added_at:new Date().toISOString().slice(0,16).replace('T',' ')};
+  const i=analyseCards.findIndex(c=>String(c.page_id)===String(pageId));
+  if(i>=0) analyseCards[i]=card; else analyseCards.push(card);
+  saveAnalyseCards();renderAnalyse();
+  const oldest=oldestCreative(card);
+  const age=oldest?daysSince(oldest.started):null;
+  toast(`"${card.name}" ${i>=0?'updated in':'added to'} Analyse — ${card.ads} ads, `+
+    `${card.images} images, ${card.videos} videos`+
+    `${age!=null?`, oldest creative ${age} days old`:''}.`,'ok');
+}
+
+function removeAnalyse(pageId){
+  analyseCards=analyseCards.filter(c=>String(c.page_id)!==String(pageId));
+  saveAnalyseCards();renderAnalyse();
+  toast('Removed from Analyse');
+}
+
+/* The oldest creative of a card - also works for cards saved before the
+   oldest[] list existed (those only carry the single longest ad). */
+function oldestCreative(c){
+  const list=(c.oldest&&c.oldest.length)?c.oldest:(c.longest?[c.longest]:[]);
+  return list.filter(a=>a&&a.started)
+    .sort((a,b)=>(Date.parse(a.started)||0)-(Date.parse(b.started)||0))[0]||null;
+}
+
+function oldestCreativesHtml(c){
+  const list=((c.oldest&&c.oldest.length)?c.oldest:(c.longest?[c.longest]:[]))
+    .filter(a=>a&&a.started)
+    .slice()
+    .sort((a,b)=>(Date.parse(a.started)||0)-(Date.parse(b.started)||0));
+  if(!list.length) return '';
+  return `<div class="an-oldest">
+    <h4>Oldest creatives — age counted to today (${esc(todayISO())})</h4>
+    ${list.map((a,i)=>{
+      const age=daysSince(a.started);
+      const text=(a.text||'').trim();
+      const short=text.length>180?text.slice(0,180)+'…':text;
+      return `<div class="an-older-row">
+        <span class="rank num${i===0?' top':''}">${i+1}</span>
+        <div class="an-older-main">
+          <div class="an-older-head">
+            <b>${age==null?'—':age+(age===1?' day old':' days old')}</b>
+            <span class="chip chip-mute">launched ${esc(a.started)}</span>
+            ${a.dupes?`<span class="chip chip-strong num">${esc(a.dupes)}× duplicates</span>`:''}
+            ${a.media?`<span class="chip chip-mute">${esc(a.media)}</span>`:''}
+          </div>
+          ${short?`<p class="an-text" dir="auto">${esc(short)}</p>`:''}
+        </div>
+        ${a.library_id?`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+          href="https://www.facebook.com/ads/library/?id=${esc(a.library_id)}">${svg('layers')} Open</a>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderAnalyse(){
+  $('navAnalyse').textContent=analyseCards.length?analyseCards.length:'';
+  $('anEmpty').style.display=analyseCards.length?'none':'';
+  $('anGrid').innerHTML=analyseCards.map(c=>{
+    const initial=(c.name||'?').trim().charAt(0).toUpperCase();
+    const oldest=oldestCreative(c);
+    const age=oldest?daysSince(oldest.started):null;
+    return `<article class="an-card" role="button" tabindex="0"
+      aria-label="Open the analysis for ${esc(c.name)}"
+      onclick="openAnalyse(${jsAttr(c.page_id)})"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAnalyse(${jsAttr(c.page_id)})}">
+      <div class="an-top">
+        <div class="avatar">${esc(initial)}</div>
+        <div style="min-width:0">
+          <h3 dir="auto">${esc(c.name||c.page_id)}</h3>
+          <div class="meta" dir="auto">${esc(c.keyword||'—')}${c.country?' · '+esc(c.country):''}</div>
+        </div>
+        <button class="btn btn-danger btn-sm btn-icon" style="margin-left:auto"
+          title="Remove from Analyse" aria-label="Remove ${esc(c.name)} from Analyse"
+          onclick="event.stopPropagation();removeAnalyse(${jsAttr(c.page_id)})">${svg('trash')}</button>
+      </div>
+      <div class="an-stats">
+        <div><div class="l">Ads</div><div class="v">${c.ads}</div></div>
+        <div><div class="l">Images</div><div class="v">${c.images}</div></div>
+        <div><div class="l">Videos</div><div class="v">${c.videos}</div></div>
+      </div>
+      <div class="an-foot">
+        <span class="chip chip-strong num">${c.top?c.top.dupes+'× dupes':'—'}</span>
+        <span class="chip chip-accent" title="Age of the oldest creative, counted from its launch date to today">
+          ${age!=null?age+'d old':'—'}</span>
+        <span class="chip chip-mute">added ${esc((c.added_at||'').slice(5))}</span>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function analyseHighlight(title,ad,big,sub,empty){
+  if(!ad) return `<div class="an-highlight"><h4>${esc(title)}</h4>
+    <p class="an-text soft">${esc(empty||'Nothing to show for this run.')}</p></div>`;
+  return `<div class="an-highlight">
+    <h4>${esc(title)}</h4>
+    <div class="an-figure"><b>${esc(big)}</b><span>${esc(sub||'')}</span></div>
+    <p class="an-text" dir="auto">${esc(ad.text||'—')}${(ad.text||'').length>=220?'…':''}</p>
+    <div class="an-chips">
+      ${ad.media?`<span class="chip chip-mute">${esc(ad.media)}</span>`:''}
+      ${ad.started?`<span class="chip chip-mute">launched ${esc(ad.started)}</span>`:''}
+      ${ad.library_id?`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+        href="https://www.facebook.com/ads/library/?id=${esc(ad.library_id)}">${svg('layers')} Open ad</a>`:''}
+    </div>
+  </div>`;
+}
+
+function openAnalyse(pageId){
+  const c=analyseCards.find(x=>String(x.page_id)===String(pageId));
+  if(!c) return;
+  const oldest=oldestCreative(c);
+  const age=oldest?daysSince(oldest.started):null;
+  $('anTitle').textContent=c.name||c.page_id;
+  $('anSub').textContent=[c.keyword,c.country,'page '+c.page_id,'added '+c.added_at]
+    .filter(Boolean).join(' · ');
+  const tiles=[['Total ads',c.ads],['Images',c.images],['Videos',c.videos],
+    ['Peak duplicates',c.top?c.top.dupes+'×':'—'],
+    ['Oldest creative',age!=null?age+'d':'—']];
+  $('anBody').innerHTML=`
+    <div class="modal-stats">${tiles.map(([l,v])=>`<div class="modal-stat">
+      <div class="l">${esc(l)}</div><div class="v">${esc(String(v))}</div></div>`).join('')}</div>
+    ${analyseHighlight('Most duplicated ad',c.top,c.top?`${c.top.dupes}× duplicates`:'—',
+      c.top&&c.top.started?'first launched '+c.top.started:'',
+      'No duplicated ad from this page in this run.')}
+    ${analyseHighlight('Oldest creative',oldest,
+      age!=null?`${age} day${age===1?'':'s'} old`:'—',
+      oldest?`launched ${oldest.started} — age compared to today (${todayISO()})`:'',
+      'No launch date recorded for these ads.')}
+    ${oldestCreativesHtml(c)}
+    <div class="note">
+      <svg class="icon"><use href="#i-info"/></svg>
+      <div>Counted from the ${c.ads} ad${c.ads===1?'':'s'} this page has in the run the card was
+        added from. Launch dates are the ones Facebook reports; every age here is counted from that
+        launch date to <b>today, ${esc(todayISO())}</b>, so the numbers keep growing as the days
+        pass.</div>
+    </div>`;
+  $('anOverlay').classList.add('open');
+  document.body.classList.add('modal-open');
+  $('anOverlay').querySelector('.btn-icon').focus();
+}
+
+function closeAnalyse(){
+  $('anOverlay').classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+
+/* ------------------------------------------------- total ads per page ----- */
+const pageAdsCache=new Map();     // "pageId|COUNTRY" -> {count,capped,error}
+const pageAdsQueue=[];
+let pageAdsRunning=false;
+
+function pageAdsKey(pid,country){return `${pid}|${country||''}`}
+
+function totalAdsCell(a){
+  if(!a.page_id) return '—';
+  const v=pageAdsCache.get(pageAdsKey(a.page_id,a.country));
+  if(!v) return '<span class="soft">…</span>';
+  if(v.error) return '<span class="soft">?</span>';
+  return v.count+(v.capped?'+':'');
+}
+
+function queuePageAdsForVisible(){
+  filteredData.forEach(a=>{
+    if(!a.page_id) return;
+    const key=pageAdsKey(a.page_id,a.country);
+    if(pageAdsCache.has(key)||pageAdsQueue.includes(key)) return;
+    pageAdsQueue.push(key);
+  });
+  runPageAdsQueue();
+}
+
+async function runPageAdsQueue(){
+  if(pageAdsRunning) return;
+  pageAdsRunning=true;
+  while(pageAdsQueue.length){
+    const key=pageAdsQueue.shift();
+    const [pid,country]=key.split('|');
+    try{
+      const r=await api(`/api/page-ads-count?page_id=${encodeURIComponent(pid)}&country=${encodeURIComponent(country)}`);
+      pageAdsCache.set(key,{count:r.count,capped:r.capped});
+    }catch(e){
+      pageAdsCache.set(key,{error:true});
+    }
+    paintPageAdsCell(pid,country);
+  }
+  pageAdsRunning=false;
+}
+
+function paintPageAdsCell(pid,country){
+  const v=pageAdsCache.get(pageAdsKey(pid,country));
+  document.querySelectorAll(`.tads[data-pid="${cssEsc(pid)}"][data-c="${cssEsc(country)}"]`).forEach(td=>{
+    td.innerHTML=v.error?'<span class="soft">?</span>':v.count+(v.capped?'+':'');
+  });
+  // keep the underlying rows in sync so CSV export carries the figure too
+  allData.forEach(a=>{if(a.page_id===pid&&(a.country||'')===country&&v&&!v.error) a.total_ads=v.count+(v.capped?'+':'')});
+}
+
+const cssEsc=s=>(window.CSS&&CSS.escape)?CSS.escape(s):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&');
+
+function exportCSV(){
+  if(!filteredData.length) return toast('Nothing to export.','error');
+  downloadCSV(['Keyword','Advertiser','Page ID','Ad Text','CTA','Launched','Total Ads','Duplicates','Level','Platforms','Library ID','Landing Page'],
+    filteredData.map(a=>[a.keyword,a.page_name,a.page_id,a.ad_text,a.cta,a.started,a.total_ads||'',a.dupes,a.level,a.platforms,a.library_id,a.link]),'ads_');
+}
+function downloadCSV(head,rows,prefix){
+  const csv=[head,...rows].map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=prefix+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV downloaded','ok');
+}
+
+/* ======================================================== GREEN OCEAN === */
+async function loadGreenRows(jobId){
+  try{greenData=await api('/api/rows?id='+encodeURIComponent(jobId||'current'));renderGreen()}catch(e){}
+}
+const VERDICT={'GREEN OCEAN':['chip-ok','Zero ads'],'LOW COMPETITION':['chip-blue','Low competition'],
+  'COMPETITIVE':['chip-mute','Competitive'],'CROWDED':['chip-accent','Crowded'],'ERROR':['chip-danger','Error']};
+
+const dismissedInsights=new Set();
+function dismissInsight(key){dismissedInsights.add(key);$('greenInsights_'+key)?.remove()}
+function viewGreenKeyword(kw){
+  $('gSearch').value=kw;renderGreen();
+  document.getElementById('gBody')?.closest('.card')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderGreenInsights(free,low,crowd){
+  const box=$('greenInsights');
+  if(!greenData.length){box.innerHTML='';return}
+  const zeroRows=greenData.filter(r=>r.green_ocean);
+  const crowdedRows=[...greenData.filter(r=>r.verdict==='CROWDED')].sort((a,b)=>b.ads_found-a.ads_found);
+  const cards=[];
+
+  if(zeroRows.length&&!dismissedInsights.has('opp')){
+    const pick=zeroRows[0];
+    cards.push({key:'opp',tone:'insight',icon:'sparkles',title:'Open Lane Found',
+      body:`<b>"${esc(pick.keyword)}"</b> has zero ads running${zeroRows.length>1?` — ${zeroRows.length-1} more keyword${zeroRows.length>2?'s':''} are just as open`:''}. Move first before competitors notice.`,
+      action:{label:'View',kw:pick.keyword}});
+  }
+  if(crowdedRows.length&&!dismissedInsights.has('warn')){
+    const pick=crowdedRows[0];
+    cards.push({key:'warn',tone:'warn',icon:'alert',title:'Saturated Keyword',
+      body:`<b>"${esc(pick.keyword)}"</b> already has ${pick.ads_found}${pick.capped?'+':''} ads running. Expect higher costs — deprioritize or find a different angle.`,
+      action:{label:'View',kw:pick.keyword}});
+  }
+  if(!dismissedInsights.has('sum')){
+    cards.push({key:'sum',tone:'success',icon:'check',title:'Scan Summary',
+      body:`Checked <b>${greenData.length}</b> keyword${greenData.length>1?'s':''} — <b>${free}</b> zero-ad, <b>${low}</b> low-competition, <b>${crowd}</b> crowded.`,
+      action:null});
+  }
+
+  box.innerHTML=cards.map(c=>`<div class="insight-card" id="greenInsights_${c.key}">
+    <div class="insight-head">
+      <span class="insight-tag tone-${c.tone}">${svg(c.icon)}<span>${esc(c.title)}</span></span>
+      <button class="insight-dismiss" onclick="dismissInsight('${c.key}')" aria-label="Dismiss ${esc(c.title)}">
+        ${svg('x')}</button>
+    </div>
+    <div class="insight-body">${c.body}</div>
+    ${c.action?`<div class="insight-foot"><button class="btn btn-soft btn-sm" onclick="viewGreenKeyword(${jsAttr(c.action.kw)})">${c.action.label}</button></div>`:''}
+  </div>`).join('');
+}
+
+function renderGreen(){
+  const free=greenData.filter(r=>r.green_ocean).length;
+  const low=greenData.filter(r=>r.ads_found>0&&r.ads_found<5).length;
+  const crowd=greenData.filter(r=>r.verdict==='CROWDED').length;
+  $('gChecked').textContent=greenData.length;$('gFree').textContent=free;
+  $('gLow').textContent=low;$('gCrowd').textContent=crowd;
+  $('navGreen').textContent=free?free:'';
+  const gpct=n=>greenData.length?Math.round(n/greenData.length*100)+'%':'—';
+  $('gCheckedNote').textContent=greenData.length?'this scan':'paste keywords above';
+  $('gFreeNote').textContent=greenData.length?`${gpct(free)} open lanes`:'—';
+  $('gLowNote').textContent=greenData.length?'1–4 ads running':'—';
+  $('gCrowdNote').textContent=greenData.length?`${gpct(crowd)} — avoid these`:'—';
+  $('gSummary').textContent=greenData.length
+    ? `${greenData.length} checked · ${free} zero-ad · ${low} low competition`:'No scan yet';
+  renderGreenInsights(free,low,crowd);
+
+  const onlyFree=$('gOnlyFree').checked,q=$('gSearch').value.toLowerCase();
+  const rows=greenData.filter(r=>(!onlyFree||r.green_ocean)&&(!q||(r.keyword||'').toLowerCase().includes(q)));
+  const tb=$('gBody');
+  if(!greenData.length){
+    tb.innerHTML=`<tr><td colspan="8"><div class="empty">
+      <div class="ring">${svg('sprout')}</div><h3>No scan yet</h3>
+      <p>Paste keywords above (or load the illness list) and start a scan to see which ones
+         nobody is advertising on.</p>
+      <button class="btn btn-primary" onclick="document.getElementById('gKeywords').focus()">${svg('play')} Add keywords</button>
+    </div></td></tr>`;return;
+  }
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty">
+    <div class="ring">${svg('filter')}</div><h3>Nothing matches</h3>
+    <p>Clear the keyword filter or turn off “Zero-ad only”.</p></div></td></tr>`;return}
+
+  tb.innerHTML=rows.map((r,i)=>{
+    const [cls,label]=VERDICT[r.verdict]||['chip-mute',r.verdict||'—'];
+    const url=`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${esc(r.country)}&q=${encodeURIComponent(r.keyword)}&search_type=keyword_unordered`;
+    return `<tr>
+      <td><span class="rank">${i+1}</span></td>
+      <td dir="auto"><div class="primary-text">${esc(r.keyword)}</div>
+        ${r.error?`<div class="sub" style="color:var(--danger)">${esc(r.error.substring(0,70))}</div>`:''}</td>
+      <td class="num" style="color:var(--ink);font-weight:600">${r.ads_found}${r.capped?'+':''}</td>
+      <td class="num">${r.advertisers}</td>
+      <td><span class="chip ${cls} chip-dot">${esc(label)}</span></td>
+      <td dir="auto">${esc((r.top_page||'—').substring(0,30))}</td>
+      <td class="num" style="font-size:12.5px">${esc(r.newest_ad||'—')}</td>
+      <td><a class="btn btn-ghost btn-sm btn-icon" target="_blank" rel="noopener" href="${url}"
+        title="Open this search in the Ad Library" aria-label="Open this search in the Ad Library">${svg('link')}</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function exportGreenCSV(){
+  if(!greenData.length) return toast('Nothing to export.','error');
+  downloadCSV(['Keyword','Ads Found','Advertisers','Verdict','Green Ocean','Oldest Ad','Newest Ad','Top Advertiser','Country'],
+    greenData.map(r=>[r.keyword,r.ads_found,r.advertisers,r.verdict,r.green_ocean?'YES':'',r.oldest_ad,r.newest_ad,r.top_page,r.country]),'green_ocean_');
+}
+
+/* =========================================================== TRACKER ==== */
+function sparkline(hist){
+  const pts=hist.slice(-20).map(h=>h.active_ads||0);
+  if(pts.length<2) return `<div class="sub" style="padding:2px 0">Not enough history yet — run another update to see the trend.</div>`;
+  const max=Math.max(...pts,1),min=Math.min(...pts,0),span=(max-min)||1;
+  const W=100,H=32;
+  const xy=pts.map((v,i)=>[ (i/(pts.length-1))*W, H-((v-min)/span)*H ]);
+  const line=xy.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const area=`${line} L${W},${H} L0,${H} Z`;
+  const last=xy[xy.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"
+    aria-label="Trend of ads running: ${pts.join(', ')}">
+    <path d="${area}" fill="rgba(255,81,80,.14)"/>
+    <path d="${line}" fill="none" stroke="#FF5150" stroke-width="1.6"
+      stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="#D93E3D"/>
+  </svg>`;
+}
+
+function deltaChip(d){
+  if(d===null) return `<span class="chip chip-mute">baseline</span>`;
+  if(d===0) return `<span class="chip chip-mute">${svg('minus')} no change</span>`;
+  const up=d>0;
+  return `<span class="chip ${up?'chip-ok':'chip-danger'}">${svg(up?'arrow-up':'arrow-down')}${up?'+':''}${d} ads</span>`;
+}
+
+async function loadCompetitors(){
+  try{competitors=await api('/api/competitors');setOnline(true)}catch(e){setOnline(false);return}
+  renderCompetitors();
+}
+
+function orderedCompetitors(){   // starred first (newest star on top), then the rest
+  const pinned=competitors.filter(c=>c.pinned)
+    .sort((a,b)=>String(b.pinned_at||'').localeCompare(String(a.pinned_at||'')));
+  return pinned.concat(competitors.filter(c=>!c.pinned));
+}
+
+function renderCompetitors(){
+  $('navComp').textContent=competitors.length?competitors.length:'';
+  $('compEmpty').style.display=competitors.length?'none':'block';
+  $('delAllBtn').disabled=!competitors.length;
+  $('compGrid').innerHTML=orderedCompetitors().map(c=>{
+    const h=c.history||[],last=h[h.length-1],prev=h[h.length-2];
+    const now=last?last.active_ads:null;
+    const delta=(last&&prev)?last.active_ads-prev.active_ads:null;
+    const initial=(c.name||'?').trim().charAt(0).toUpperCase();
+    const pinned=!!c.pinned;
+    const hist=h.slice(-9).reverse().map((x,i,arr)=>{
+      const nx=arr[i+1],d=nx?x.active_ads-nx.active_ads:null;
+      const col=d>0?'var(--success)':d<0?'var(--danger)':'var(--soft)';
+      return `<div class="h-row"><span>${esc(String(x.checked_at).slice(5,16))}</span>
+        <span class="num" style="color:var(--ink)">${x.active_ads}
+        ${d===null?'':`<span style="color:${col}">(${d>0?'+':''}${d})</span>`}</span></div>`;
+    }).join('');
+    return `<article class="comp${pinned?' pinned':''}">
+      <div class="comp-top">
+        <div class="avatar">${esc(initial)}</div>
+        <div style="min-width:0">
+          <h3 dir="auto">${esc(c.name)}</h3>
+          <div class="meta">${esc(c.country)} · ${c.page_id?'page '+esc(c.page_id):'resolves on next update'}</div>
+        </div>
+        <button class="comp-star${pinned?' on':''}" onclick="toggleCompetitorPin(${jsAttr(c.id)})"
+          title="${pinned?'Unpin - put it back with the others':'Star it - show this competitor first'}"
+          aria-label="${pinned?'Unpin competitor':'Pin competitor to the top'}"
+          aria-pressed="${pinned?'true':'false'}">${pinned?'⭐':'☆'}</button>
+      </div>
+      <div class="comp-figure">
+        <span class="big">${now===null?'—':now+(last&&last.capped?'+':'')}</span>
+        <span class="unit">ads running${last&&last.exact===false?' (approx)':''}</span>
+        ${deltaChip(delta)}
+      </div>
+      <div class="spark">${sparkline(h)}</div>
+      <div class="comp-stats">
+        <div><div class="l">First launch</div><div class="v">${last&&last.first_launch?esc(last.first_launch):'—'}</div></div>
+        <div><div class="l">Newest ad</div><div class="v">${last&&last.newest_ad?esc(last.newest_ad):'—'}</div></div>
+        <div><div class="l">With duplicates</div><div class="v">${last&&last.variants!=null?last.variants:'—'}</div></div>
+        <div><div class="l">Last check</div><div class="v">${last?esc(String(last.checked_at).slice(5,16)):'never'}</div></div>
+      </div>
+      <div class="history">${hist||'<div class="h-row"><span>No history yet</span></div>'}</div>
+      <div class="comp-actions">
+        <button class="btn btn-primary btn-sm" onclick="updateCompetitors('${c.id}')">
+          ${svg('refresh')} Update</button>
+        ${c.page_id?`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener"
+          href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=${esc(c.country)}&view_all_page_id=${esc(c.page_id)}&search_type=page">
+          ${svg('link')} Ad Library</a>`:''}
+        <button class="btn btn-danger btn-sm btn-icon" style="margin-left:auto"
+          title="Stop tracking" aria-label="Stop tracking ${esc(c.name)}"
+          onclick="removeCompetitor('${c.id}')">${svg('trash')}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+async function addCompetitor(){
+  const input=$('cInput').value.trim(),name=$('cName').value.trim();
+  if(!input&&!name) return toast('Paste a page link / ID, or type an advertiser name.','error');
+  try{
+    await api('/api/competitors/add',{input,name,country:countryPick.cCountry.value});
+    $('cInput').value='';$('cName').value='';
+    await loadCompetitors();
+    toast('Competitor added — press Update to record a baseline.','ok');
+  }catch(e){toast(e.message,'error')}
+}
+async function removeCompetitor(id){
+  const c=competitors.find(x=>x.id===id);
+  if(!confirm(`Stop tracking "${c?c.name:'this competitor'}"? Its history will be deleted.`)) return;
+  try{await api('/api/competitors/remove',{id});loadCompetitors();toast('Competitor removed')}
+  catch(e){toast(e.message,'error')}
+}
+/* Star / pin: the card jumps to the top of the list (saved in competitors.json). */
+async function toggleCompetitorPin(id){
+  const c=competitors.find(x=>x.id===id);
+  if(!c) return;
+  const want=!c.pinned,before={pinned:c.pinned,pinned_at:c.pinned_at};
+  c.pinned=want;
+  c.pinned_at=want?new Date().toISOString().replace('T',' ').slice(0,19):'';
+  renderCompetitors();
+  if(want){
+    const card=document.querySelector('#compGrid .comp.pinned');
+    if(card) card.scrollIntoView({block:'nearest'});
+  }
+  try{
+    const res=await api('/api/competitors/pin',{id,pinned:want});
+    if(res.competitor){
+      c.pinned=!!res.competitor.pinned;
+      c.pinned_at=res.competitor.pinned_at||'';
+    }
+    renderCompetitors();
+    toast(want?'⭐ Starred — it now comes first in the competitors list'
+              :'Unstarred — back in the normal list','ok');
+  }catch(e){
+    c.pinned=before.pinned;c.pinned_at=before.pinned_at;
+    renderCompetitors();
+    toast('Could not save the star: '+e.message,'error');
+  }
+}
+async function updateCompetitors(id){
+  try{
+    $('tConsole').innerHTML='';logSince=0;lastJobId=null;
+    await api('/api/competitors/update',{id,max_ads:parseInt($('cMax').value)||500});
+    toast(id==='all'?'Updating all competitors…':'Updating competitor…','ok');
+    startPolling();
+  }catch(e){toast(e.message,'error')}
+}
+
+async function deleteAllCompetitors(){
+  const n=competitors.length;
+  if(!n) return toast('No competitors saved.','info');
+  if(!confirm(`Delete all ${n} tracked competitor${n===1?'':'s'}?\n\n`
+    +'Every snapshot history is removed from data/competitors.json. A backup copy is kept '
+    +'in data/ so a misclick is recoverable, but the tracker list will be empty.')) return;
+  try{
+    const res=await api('/api/competitors/clear',{});
+    competitors=[];
+    renderCompetitors();
+    toast(`Deleted ${res.removed!=null?res.removed:n} competitor${n===1?'':'s'}`
+      +(res.backup?` — backup saved as data/${res.backup}`:''),'ok');
+  }catch(e){toast(e.message,'error')}
+}
+
+/* ================================================= DOWNLOAD CREATIVES ==== */
+async function startMediaDownload(){
+  const input=$('mInput').value.trim();
+  if(!input) return toast('Paste a Facebook Ad Library page link, or a raw page id.','error');
+  try{
+    $('mConsole').innerHTML='';logSince=0;lastJobId=null;
+    await api('/api/download-page',{input,max_ads:parseInt($('mMax').value)||300,
+      media_type:$('mMediaType').value,dupe_filter:$('mDupeFilter').value,
+      include_inactive:$('mInactive').checked});
+    toast('Downloading creatives…','ok');
+    startPolling();
+  }catch(e){toast('Could not start: '+e.message,'error')}
+}
+function linkLines(){
+  return $('lInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+}
+function updateLinkCount(){
+  const n=linkLines().length;
+  $('lCount').textContent=n?`${n} ad link${n===1?'':'s'}`:'no links yet';
+  $('lCount').className='chip '+(n?'chip-ok':'chip-mute');
+}
+async function startLinkDownload(){
+  const links=linkLines();
+  if(!links.length) return toast('Paste at least one Ad Library ad link (one per line).','error');
+  if(links.length>10&&!confirm(`Download creatives for ${links.length} ads? `
+    +`It can take a few minutes — the log shows progress as it goes.`)) return;
+  try{
+    $('mConsole').innerHTML='';logSince=0;lastJobId=null;
+    await api('/api/download-links',{links,media_type:$('lMediaType').value,
+      delay:parseFloat($('lDelay').value)||1.5});
+    toast(`Downloading creatives for ${links.length} ad${links.length===1?'':'s'}…`,'ok');
+    startPolling();
+  }catch(e){toast('Could not start: '+e.message,'error')}
+}
+$('lInput').addEventListener('input',updateLinkCount);
+updateLinkCount();
+async function loadMediaJobs(){
+  let jobs=[];
+  try{jobs=await api('/api/media-jobs');setOnline(true)}catch(e){setOnline(false);return}
+  const tb=$('mediaBody');
+  if(!jobs.length){
+    tb.innerHTML=`<tr><td colspan="7"><div class="empty">
+      <div class="ring">${svg('download')}</div><h3>No creatives downloaded yet</h3>
+      <p>Paste a page's Ad Library link (or a list of ad links) above and press a download button.</p>
+    </div></td></tr>`;return;
+  }
+  tb.innerHTML=jobs.map(j=>`<tr>
+    <td class="num" style="font-size:12.5px">${esc(j.finished_at)}</td>
+    <td dir="auto"><div class="primary-text">${esc(j.page_name||j.page_id)}</div>
+        <div class="sub">${esc(j.page_id)}</div></td>
+    <td class="num" style="color:var(--ink);font-weight:600">${j.stats?.ads||0}</td>
+    <td class="num">${j.stats?.images||0}</td>
+    <td class="num">${j.stats?.videos||0}</td>
+    <td class="num">${j.stats?.flat!=null&&j.stats.flat!==''?j.stats.flat:'—'}</td>
+    <td><div class="link-row">
+      <a class="btn btn-soft btn-sm" target="_blank" rel="noopener" href="/${esc(j.out_dir)}/">
+        ${svg('table')} Open folder</a>
+      <button class="btn btn-danger btn-sm btn-icon" onclick="deleteMediaJob(${jsAttr(j.id)},${jsAttr(j.page_name||j.page_id)})"
+        title="Delete the downloaded files from disk" aria-label="Delete the downloaded files">${svg('trash')}</button>
+    </div></td></tr>`).join('');
+}
+async function deleteMediaJob(id,label){
+  if(!confirm(`Delete every downloaded file for "${label}"? This removes the folder from disk and can't be undone.`)) return;
+  await api('/api/media-jobs/delete',{id});loadMediaJobs();toast('Files deleted');
+}
+
+/* ========================================================= PAST RUNS ==== */
+async function loadJobs(){
+  let jobs=[];
+  try{jobs=await api('/api/jobs');setOnline(true)}catch(e){setOnline(false);return}
+  jobsList=jobs;
+  const tb=$('jobsBody');
+  if(!jobs.length){
+    tb.innerHTML=`<tr><td colspan="6"><div class="empty">
+      <div class="ring">${svg('clock')}</div><h3>No runs recorded yet</h3>
+      <p>Finished research and green ocean scans show up here with their reports.</p>
+      <button class="btn btn-primary" onclick="go('research')">${svg('play')} Start a run</button>
+    </div></td></tr>`;return;
+  }
+  tb.innerHTML=jobs.map(j=>`<tr>
+    <td class="num" style="font-size:12.5px">${esc(j.finished_at||j.started_at)}</td>
+    <td><span class="chip ${j.kind==='green'?'chip-ok':'chip-blue'}">
+      ${j.kind==='green'?'Green ocean':'Ad research'}</span></td>
+    <td dir="auto">${esc((j.keywords||[]).join(', ').substring(0,90))}</td>
+    <td class="num">${esc(j.country)}</td>
+    <td class="num" style="color:var(--ink);font-weight:600">${j.total||0}</td>
+    <td><div class="link-row">
+      <button class="btn btn-soft btn-sm" onclick="openJob('${j.id}','${j.kind}')">
+        ${svg('table')} Load</button>
+      <button class="btn btn-ghost btn-sm" onclick="newRunFrom('${j.id}')"
+        title="Start a new run with this run's keywords and settings">
+        ${svg('play')} New run</button>
+      ${j.excel?`<a class="btn btn-ghost btn-sm" href="/reports/${encodeURIComponent(j.excel)}" download>
+        ${svg('download')} Excel</a>`:''}
+      <button class="btn btn-danger btn-sm btn-icon" onclick="deleteJob('${j.id}')"
+        title="Delete this run" aria-label="Delete this run">${svg('trash')}</button>
+    </div></td></tr>`).join('');
+}
+function newRunFrom(id){
+  const j=jobsList.find(x=>x.id===id);
+  if(!j) return toast('That run is no longer available','error');
+  const kws=(j.keywords||[]).join('\n');
+  if(j.kind==='green'){
+    $('gKeywords').value=kws;
+    if(j.country) countryPick.gCountry.set(j.country);
+    updateEta();
+    go('green');
+  }else{
+    $('keywords').value=kws;
+    if(j.country) countryPick.country.set([j.country]);
+    if(j.min_dupes) $('minDupes').value=j.min_dupes;
+    $('rFrom').value=j.date_from||'';
+    $('rTo').value=j.date_to||'';
+    updateWindowHint();
+    go('research');
+  }
+  toast(`Loaded ${j.keywords.length} keyword${j.keywords.length>1?'s':''} from ${id} — press Start to run`,'ok');
+}
+async function openJob(id,kind){
+  if(kind==='green'){await loadGreenRows(id);go('green')}
+  else{await loadRows(id);go('results')}
+  toast('Run loaded','ok');
+}
+async function deleteJob(id){
+  if(!confirm("Delete this run? Its saved rows and Excel report are removed from disk too — this can't be undone.")) return;
+  await api('/api/jobs/delete',{id});loadJobs();toast('Run and its files deleted');
+}
+
+/* ============================================================== INIT ==== */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('anOverlay').classList.contains('open')){closeAnalyse();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();go('results');$('fSearch').focus()}
+  if(e.key==='Escape'&&document.activeElement&&document.activeElement.tagName==='INPUT')
+    document.activeElement.blur();
+});
+
+(async function init(){
+  go(location.hash.slice(1)||'research');
+  renderResults();renderGreen();
+  renderKeywordBars();renderLevelDonut();computeSpotlight();renderSpotlight();
+  try{
+    const s=await api('/api/state?since=0');
+    setOnline(true);
+    if(s.job){
+      lastJobId=s.job.id;logSince=s.log_count;
+      appendLogs(s.job.kind==='tracker'?'tConsole':s.job.kind==='green'?'gConsole':
+        s.job.kind==='media'?'mConsole':'console',s.logs||[]);
+      if(!s.busy){
+        if(s.job.kind==='green'){loadGreenRows('current');if(s.job.excel) linkExcel('gExcelLink',s.job.excel)}
+        else if(s.job.kind==='research'){loadRows('current',true);if(s.job.excel) linkExcel('excelLink',s.job.excel)}
+        else if(s.job.kind==='media'){loadMediaJobs()}
+      }
+    }
+    if(s.busy) startPolling();
+  }catch(e){setOnline(false)}
+  loadCompetitors();loadJobs();renderAnalyse();updateEta();
+})();
+</script>
+</body>
+</html>
