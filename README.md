@@ -151,4 +151,8 @@ Arbitra is a research tool for personal, educational use. It reads data that the
 
 ---
 
+## 📄 License
+
+Released under the [MIT License](LICENSE) © 2026 Sofiane Goumrhar. The bundled [MetaAdsCollector](MetaAdsCollector/) library keeps its own MIT license.
+
 Built with Python's standard library (no web framework), a single HTML file, and the bundled [MetaAdsCollector](MetaAdsCollector/).
